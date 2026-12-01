@@ -42,6 +42,10 @@ Champs par jour (tous les décomptes sont des réponses IA de ce jour ; voir [KP
   Filtre par langue des prompts.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Quels prompts comptent, comme l'onglet Actifs/Archivés de la page AI-Tracking : `active` (par défaut), `archived` (prompts en pause) ou `all`. Les prompts archivés ne sont plus inclus tant que vous ne les demandez pas.
+</ParamField>
+
 <ParamField query="tags" type="string">
   Tableau JSON ou Tags séparés par des virgules.
 </ParamField>

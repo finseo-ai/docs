@@ -19,15 +19,27 @@ Per prompt, all counts refer to the AI answers of the selected timeframe (`resul
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="30d">
-  Rolling window length, e.g. `7d`, `30d`, `90d`. This endpoint only supports relative windows — custom `startDate`/`endDate` ranges are not available here and are rejected with a `400`.
+  Rolling window length, e.g. `7d`, `30d`, `90d`. Ignored when `startDate`/`endDate` are set.
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Custom range start (`YYYY-MM-DD`). Must be combined with `endDate`; overrides `timeframe`.
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Custom range end (`YYYY-MM-DD`). Must be combined with `startDate`.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filter results to a single model (e.g. `chatgpt`).
+  Filter to a single model (e.g. `chatgpt`). All values per prompt — visibility, mentions, citations, sentiment, counts — then count only that model's answers.
 </ParamField>
 
 <ParamField query="language" type="string">
   ISO language code filter (e.g. `en`, `de`).
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them.
 </ParamField>
 
 <ParamField query="tags" type="string">

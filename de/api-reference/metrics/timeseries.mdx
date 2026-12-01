@@ -42,6 +42,10 @@ Felder pro Tag (alle Zahlen sind KI-Antworten dieses Tages; siehe [KPIs erklärt
   Filter nach Prompt-Sprache.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst.
+</ParamField>
+
 <ParamField query="tags" type="string">
   JSON-Array oder kommaseparierte Tags.
 </ParamField>

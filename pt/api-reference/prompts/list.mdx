@@ -19,15 +19,27 @@ Por Prompt, todas as contagens se referem às respostas de IA do período seleci
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="30d">
-  Duração da janela móvel, por exemplo `7d`, `30d`, `90d`.
+  Duração da janela móvel, por exemplo `7d`, `30d`, `90d`. Ignorada quando `startDate`/`endDate` são informados.
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Início de um intervalo personalizado (`YYYY-MM-DD`). Somente junto com `endDate`; substitui `timeframe`.
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Fim de um intervalo personalizado (`YYYY-MM-DD`). Somente junto com `startDate`.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtre os resultados para um único modelo (por exemplo, `chatgpt`).
+  Filtre para um único modelo (por exemplo, `chatgpt`). Todos os valores por prompt — visibilidade, menções, citações, sentimento, contagens — passam a contar só as respostas desse modelo.
 </ParamField>
 
 <ParamField query="language" type="string">
   Filtro por código de idioma ISO (por exemplo, `en`, `de`).
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Quais prompts contam, como a aba Ativos/Arquivados da página AI-Tracking: `active` (padrão), `archived` (prompts pausados) ou `all`. Prompts arquivados não são mais incluídos, a menos que você os peça.
 </ParamField>
 
 <ParamField query="tags" type="string">

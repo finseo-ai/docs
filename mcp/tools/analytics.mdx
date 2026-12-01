@@ -11,7 +11,7 @@ All tools on this page are **read-only**.
 |------|-------------|
 | `get_visibility_metrics` | Visibility KPIs — the dashboard "Visibility" rate (named OR cited), Mention Rate, Citation Rate and the own-domain "Citations" count, with previous-period comparison |
 | `get_visibility_timeseries` | Per-day visibility, mention rate, citation rate, mentions, ordinal position (`avgMentionOrder`), mention depth and sentiment (same values as the dashboard chart) |
-| `list_prompts` | Tracked prompts with metrics (visible, mention rate, citation rate), top competitors and per-prompt citations (paginated via `offset`/`hasMore`) — returns the prompt `id` used by the prompt drill-down tools |
+| `list_prompts` | Tracked prompts with metrics (visible, mention rate, citation rate), top competitors and per-prompt citations and `lastAnswerAt` (the newest AI answer for the prompt, any model; `null` if none yet) (paginated via `offset`/`hasMore`) — returns the prompt `id` used by the prompt drill-down tools |
 | `get_prompt_details` | Drill into one prompt: per-model metrics and the full answer history (one row per AI answer with mention, depth, sentiment and brands named) |
 | `get_answer_content` | Read the actual AI answers for one prompt on one day: full answer text, brands with sentiment, and every cited source (`concise`/`detailed` format) |
 | `get_top_sources` | Most cited sources with citation counts and source types |
@@ -21,6 +21,8 @@ All tools on this page are **read-only**.
 | `get_tags` | List tags with prompt counts |
 
 The analytics tools accept optional `model` (e.g. `chatgpt`, `perplexity`, `ai_overview`, `copilot`, `gemini`, `grok`) and `tags` filters — the same filters as the dashboard.
+
+`get_visibility_metrics`, `get_visibility_timeseries` and `list_prompts` accept `promptState` — `active` (default, like the Active tab of the AI-tracking page), `archived` (paused prompts) or `all`. Archived prompts are no longer counted unless you ask for them. With a `model` filter, `list_prompts` returns the values of that model. `get_query_fanouts` returns `totalOccurrences` and `previousPeriodOccurrences` as the Query Fan-outs page shows them.
 
 `get_visibility_metrics`, `get_visibility_timeseries`, `get_competitor_ranking` and `get_sentiment_overview` also accept `entityLevel` and `ownEntity` (see [Entity levels](#entity-levels)).
 
@@ -48,7 +50,7 @@ Every analytics tool defaults to a relative window (`timeframeDays`, default 30,
 - `startDate` + `endDate` (both `YYYY-MM-DD`, always together) — overrides `timeframeDays`.
 - Supported on `get_visibility_metrics`, `get_visibility_timeseries` (max 90 days), `get_competitor_ranking`, `get_top_sources`, `get_query_fanouts`, `get_competitor_gap_analysis`, `get_competitor_h2h` and `get_sentiment_overview`.
 - `get_visibility_metrics` compares the custom range against the same number of days immediately before it.
-- `list_prompts` only supports relative windows.
+- `list_prompts` accepts `startDate`/`endDate` as well.
 
 Example: *"Compare my visibility for July 1–31 against the previous month"* → the assistant calls `get_visibility_metrics` with `startDate: "2026-07-01"`, `endDate: "2026-07-31"`.
 

@@ -42,6 +42,10 @@ Campos por día (todos los recuentos son respuestas de IA de ese día; consulta 
   Filtro por idioma del Prompt.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Qué prompts cuentan, como la pestaña Activos/Archivados de la página AI-Tracking: `active` (por defecto), `archived` (prompts en pausa) o `all`. Los prompts archivados ya no se incluyen salvo que los pidas.
+</ParamField>
+
 <ParamField query="tags" type="string">
   Array JSON o Tags separados por comas.
 </ParamField>

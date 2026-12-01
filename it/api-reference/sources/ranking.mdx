@@ -5,7 +5,7 @@ api: GET /v1/projects/{projectId}/sources
 
 Elenca i domini e gli URL citati nelle risposte AI per i tuoi Prompt tracciati — utile per capire quali fonti generano visibilità per le query legate a Finseo su ChatGPT, Claude e Perplexity.
 
-L'`url` di ogni fonte viene restituito senza parametri `utm_*` (i motori AI li aggiungono, ad es. `?utm_source=chatgpt.com`). Tutti gli altri parametri restano invariati.
+L'`url` di ogni fonte viene restituito senza parametri di tracciamento (`utm_*`, `gclid`, `fbclid` e simili — i motori AI li aggiungono, ad es. `?utm_source=chatgpt.com`) e senza il `#frammento`. Gli altri parametri restano invariati.
 
 <ParamField path="projectId" type="string" required>
   Identificatore del progetto.
@@ -21,6 +21,10 @@ L'`url` di ogni fonte viene restituito senza parametri `utm_*` (i motori AI li a
 
 <ParamField query="language" type="string">
   Filtra i Prompt per lingua.
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Quali prompt contano, come la scheda Attivi/Archiviati della pagina AI-Tracking: `active` (predefinito), `archived` (prompt in pausa) o `all`. I prompt archiviati non sono più inclusi se non li richiedi.
 </ParamField>
 
 <ParamField query="tags" type="string">

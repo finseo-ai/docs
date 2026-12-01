@@ -16,6 +16,8 @@ Son los mismos datos que se muestran en la página Query Fan-outs del Dashboard 
 <ParamField query="page" type="integer" default="1">Número de página</ParamField>
 <ParamField query="limit" type="integer" default="50">Resultados por página (máx. 500)</ParamField>
 
+`meta.totals` y `meta.previousTotals` contienen los indicadores de la página Query Fan-outs para el periodo actual y el anterior: `occurrences` (todas las apariciones de fan-outs) y `queries` (consultas únicas). Abarcan toda la ventana, no solo la página devuelta.
+
 <RequestExample>
 ```bash cURL
 curl --request GET \
@@ -76,6 +78,8 @@ data.fanouts.forEach(f => console.log(f.query, f.count));
       "hasMore": true
     },
     "meta": {
+      "totals": { "occurrences": 863, "queries": 156 },
+      "previousTotals": { "occurrences": 790, "queries": 141 },
       "totalResults": 420,
       "totalPrompts": 42,
       "timeframeDays": 30

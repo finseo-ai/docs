@@ -56,6 +56,14 @@ components:
       schema:
         type: string
         description: "AI model filter (chatgpt, claude, perplexity)"
+    promptState:
+      name: promptState
+      in: query
+      schema:
+        type: string
+        enum: [active, archived, all]
+        default: active
+        description: "Which prompts count, like the Active/Archived tab of the AI-tracking page: active (default), archived (paused prompts) or all."
     entities:
       name: entities
       in: query
@@ -317,6 +325,9 @@ paths:
       parameters:
         - $ref: "#/components/parameters/projectId"
         - $ref: "#/components/parameters/timeframe"
+        - $ref: "#/components/parameters/startDate"
+        - $ref: "#/components/parameters/endDate"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
         - $ref: "#/components/parameters/tags"
@@ -327,7 +338,7 @@ paths:
           schema: { type: string }
       responses:
         "200":
-          description: Paginated prompt list with visibility metrics. Per prompt, isVisible = the brand was named in the answer text OR its own domain was cited in at least one answer; totalMentions/mentionRate = answers naming the brand (count / % of resultCount); ownDomainCitations/citationRate = answers citing the own domain or a domain alias (count / % of resultCount); lastCheckedAt = time of the newest answer for the prompt on any model (ISO 8601, UTC, independent of the timeframe), null if it has no answer yet.
+          description: Paginated prompt list with visibility metrics. Per prompt, isVisible = the brand was named in the answer text OR its own domain was cited in at least one answer; totalMentions/mentionRate = answers naming the brand (count / % of resultCount); ownDomainCitations/citationRate = answers citing the own domain or a domain alias (count / % of resultCount); with the model filter set, every value counts only that model's answers; lastCheckedAt = time of the newest answer for the prompt on any model (ISO 8601, UTC, independent of the timeframe), null if it has no answer yet.
     post:
       operationId: addPrompt
       summary: Add a prompt to track
@@ -376,6 +387,7 @@ paths:
         - $ref: "#/components/parameters/endDate"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
       responses:
         "200":
@@ -419,6 +431,7 @@ paths:
         - $ref: "#/components/parameters/timeframe"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
         - $ref: "#/components/parameters/startDate"
         - $ref: "#/components/parameters/endDate"
@@ -453,6 +466,7 @@ paths:
         - $ref: "#/components/parameters/endDate"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
         - $ref: "#/components/parameters/page"
         - $ref: "#/components/parameters/limit"
@@ -461,7 +475,7 @@ paths:
           schema: { type: string }
         - name: sortBy
           in: query
-          schema: { type: string, enum: [visibility, mentions, position, sentiment, name], default: visibility }
+          schema: { type: string, enum: [visibility, mentions, position, sentiment, name], default: mentions, description: "mentions = Mention Rate, the dashboard order; visibility = named OR cited"  }
       responses:
         "200":
           description: Paginated competitor ranking
@@ -498,6 +512,7 @@ paths:
         - $ref: "#/components/parameters/endDate"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
         - $ref: "#/components/parameters/page"
         - $ref: "#/components/parameters/limit"

@@ -34,6 +34,10 @@ Pro Wettbewerber werden zwei Positions-Metriken zurückgegeben:
   Filtert Prompts nach Sprache.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst.
+</ParamField>
+
 <ParamField query="tags" type="string">
   JSON-Array oder kommaseparierte Prompt-Tags.
 </ParamField>
@@ -42,8 +46,8 @@ Pro Wettbewerber werden zwei Positions-Metriken zurückgegeben:
   Filter nach Substring im Wettbewerber-Namen oder in der Domain.
 </ParamField>
 
-<ParamField query="sortBy" type="string" default="visibility">
-  Einer der Werte `visibility` (genannt ODER zitiert), `mentions`, `position`, `sentiment`, `name`.
+<ParamField query="sortBy" type="string" default="mentions">
+  Einer der Werte `mentions` (Standard, Mention Rate — wie die Wettbewerber-Seite im Dashboard), `visibility` (genannt ODER zitiert), `position`, `sentiment`, `name`.
 </ParamField>
 
 <ParamField query="sortDir" type="string" default="desc">

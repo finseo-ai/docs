@@ -42,6 +42,10 @@ Campi per giorno (tutti i conteggi sono risposte AI di quel giorno; vedi [KPI e 
   Filtro per lingua del Prompt.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Quali prompt contano, come la scheda Attivi/Archiviati della pagina AI-Tracking: `active` (predefinito), `archived` (prompt in pausa) o `all`. I prompt archiviati non sono più inclusi se non li richiedi.
+</ParamField>
+
 <ParamField query="tags" type="string">
   Array JSON o Tag separati da virgola.
 </ParamField>

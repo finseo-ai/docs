@@ -17,15 +17,27 @@ Par prompt, tous les décomptes se rapportent aux réponses IA de la période s�
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="30d">
-  Durée de la fenêtre glissante, p. ex. `7d`, `30d`, `90d`.
+  Durée de la fenêtre glissante, p. ex. `7d`, `30d`, `90d`. Ignorée si `startDate`/`endDate` sont fournis.
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Début d'une plage personnalisée (`YYYY-MM-DD`). Uniquement avec `endDate` ; remplace `timeframe`.
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Fin d'une plage personnalisée (`YYYY-MM-DD`). Uniquement avec `startDate`.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtre les résultats sur un seul modèle (p. ex. `chatgpt`).
+  Filtre sur un seul modèle (p. ex. `chatgpt`). Toutes les valeurs par prompt — visibilité, mentions, citations, sentiment, décomptes — ne comptent alors que les réponses de ce modèle.
 </ParamField>
 
 <ParamField query="language" type="string">
   Filtre par code de langue ISO (p. ex. `en`, `de`).
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Quels prompts comptent, comme l'onglet Actifs/Archivés de la page AI-Tracking : `active` (par défaut), `archived` (prompts en pause) ou `all`. Les prompts archivés ne sont plus inclus tant que vous ne les demandez pas.
 </ParamField>
 
 <ParamField query="tags" type="string">

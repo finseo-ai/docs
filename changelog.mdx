@@ -7,6 +7,16 @@ description: Latest changes to the Finseo API.
 
 ## December 2026
 
+### API and MCP return the numbers the dashboard shows
+
+- **`promptState`** (`active` | `archived` | `all`, default `active`) on `GET /metrics`, `/metrics/timeseries`, `/prompts`, `/competitors` and `/sources`, and on the MCP tools `get_visibility_metrics`, `get_visibility_timeseries` and `list_prompts`. Like the Active/Archived tab: **archived (paused) prompts are no longer counted by default**, so totals can be lower than before. Pass `promptState=all` for both
+- **`GET /metrics`**: new `avgMentionOrder` (the Position KPI) in `today`/`yesterday`, and `changes.avgMentionOrderChange`
+- **`GET /prompts`**: accepts `startDate`/`endDate`. With a `model` filter, every value is now that model's (before: all models)
+- **`GET /fanouts`**: `meta.totals` and `meta.previousTotals` (`occurrences`, `queries`) — the tiles of the Query Fan-outs page. MCP `get_query_fanouts` returns `previousPeriodOccurrences`
+- **`GET /competitors`**: without `sortBy` the order is now Mention Rate, like the dashboard (before: Visibility). `sortBy=visibility` gives the old order
+- **MCP `list_prompts`**: new `lastAnswerAt` per prompt
+- **Source URLs** (`GET /sources`, MCP `get_top_sources`, `get_answer_content`) are returned without tracking parameters: `utm_*`, `gclid`, `fbclid` and similar, and the fragment
+
 ### Fixes: `lastCheckedAt`, `cited`, source URLs, task status filter
 
 - **`GET /prompts`**: `lastCheckedAt` is now the time of the newest AI answer for the prompt (any model, independent of the timeframe). It was `null` for most prompts

@@ -50,6 +50,10 @@ Per-day fields (all counts are AI answers of that day; see [KPIs explained](/get
   Prompt language filter.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them.
+</ParamField>
+
 <ParamField query="tags" type="string">
   JSON array or comma-separated tags.
 </ParamField>
