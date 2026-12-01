@@ -56,6 +56,14 @@ components:
       schema:
         type: string
         description: "AI model filter (chatgpt, claude, perplexity)"
+    promptState:
+      name: promptState
+      in: query
+      schema:
+        type: string
+        enum: [active, archived, all]
+        default: active
+        description: "Which prompts count, like the Active/Archived tab of the AI-tracking page: active (default), archived (paused prompts) or all."
     entities:
       name: entities
       in: query
@@ -125,7 +133,7 @@ components:
         visible: { type: integer, description: "Answers where the brand is visible (named in the text OR own domain cited); visible / totalResults = Visibility" }
         notVisible: { type: integer }
         mentions: { type: integer, description: "Answers naming the brand in the text; mentions / totalResults = Mention Rate" }
-        cited: { type: integer, nullable: true, description: "Answers citing the own domain as a source; cited / totalResults = Citation Rate. Null when the day was served from a rollup without citations" }
+        cited: { type: integer, description: "Answers citing the own domain as a source; cited / totalResults = Citation Rate. Always a number (0 on days without own-domain citations)" }
         mentionOrder: { type: number, nullable: true, description: "Average ordinal position among brands named (1 = named first; dashboard Position KPI)" }
         position: { type: number, nullable: true, description: "Mention depth (0 = top of the answer text)" }
         sentiment: { type: number, nullable: true, description: "Average sentiment score 0–100" }
@@ -317,6 +325,9 @@ paths:
       parameters:
         - $ref: "#/components/parameters/projectId"
         - $ref: "#/components/parameters/timeframe"
+        - $ref: "#/components/parameters/startDate"
+        - $ref: "#/components/parameters/endDate"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
         - $ref: "#/components/parameters/tags"
@@ -327,7 +338,7 @@ paths:
           schema: { type: string }
       responses:
         "200":
-          description: Paginated prompt list with visibility metrics. Per prompt, isVisible = the brand was named in the answer text OR its own domain was cited in at least one answer; totalMentions/mentionRate = answers naming the brand (count / % of resultCount); ownDomainCitations/citationRate = answers citing the own domain or a domain alias (count / % of resultCount).
+          description: Paginated prompt list with visibility metrics. Per prompt, isVisible = the brand was named in the answer text OR its own domain was cited in at least one answer; totalMentions/mentionRate = answers naming the brand (count / % of resultCount); ownDomainCitations/citationRate = answers citing the own domain or a domain alias (count / % of resultCount); with the model filter set, every value counts only that model's answers; lastCheckedAt = time of the newest answer for the prompt on any model (ISO 8601, UTC, independent of the timeframe), null if it has no answer yet.
     post:
       operationId: addPrompt
       summary: Add a prompt to track
@@ -376,6 +387,7 @@ paths:
         - $ref: "#/components/parameters/endDate"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
       responses:
         "200":
@@ -419,6 +431,7 @@ paths:
         - $ref: "#/components/parameters/timeframe"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
         - $ref: "#/components/parameters/startDate"
         - $ref: "#/components/parameters/endDate"
@@ -453,6 +466,7 @@ paths:
         - $ref: "#/components/parameters/endDate"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
         - $ref: "#/components/parameters/page"
         - $ref: "#/components/parameters/limit"
@@ -461,7 +475,7 @@ paths:
           schema: { type: string }
         - name: sortBy
           in: query
-          schema: { type: string, enum: [visibility, mentions, position, sentiment, name], default: visibility }
+          schema: { type: string, enum: [visibility, mentions, position, sentiment, name], default: mentions, description: "mentions = Mention Rate, the dashboard order; visibility = named OR cited"  }
       responses:
         "200":
           description: Paginated competitor ranking
@@ -489,6 +503,7 @@ paths:
     get:
       operationId: getSourceRanking
       summary: Get citation source ranking
+      description: Domains and URLs cited in AI answers for the project's prompts. Each url is returned without utm_* query parameters (AI engines append them, e.g. ?utm_source=chatgpt.com); all other parameters stay unchanged.
       tags: [Sources]
       parameters:
         - $ref: "#/components/parameters/projectId"
@@ -497,6 +512,7 @@ paths:
         - $ref: "#/components/parameters/endDate"
         - $ref: "#/components/parameters/model"
         - $ref: "#/components/parameters/language"
+        - $ref: "#/components/parameters/promptState"
         - $ref: "#/components/parameters/tags"
         - $ref: "#/components/parameters/page"
         - $ref: "#/components/parameters/limit"
@@ -667,7 +683,7 @@ paths:
         - name: status
           in: query
           schema: { type: string, default: open }
-          description: "Comma-separated statuses: open, in_progress, done, dismissed — or all"
+          description: "Comma-separated statuses: open, in_progress, done, dismissed — or all. completed is accepted as done; any other value returns 400 VALIDATION_ERROR listing the allowed values"
         - name: category
           in: query
           schema:

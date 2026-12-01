@@ -34,6 +34,10 @@ Per ogni concorrente vengono restituite due metriche di posizione:
   Filtra i Prompt per lingua.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Quali prompt contano, come la scheda Attivi/Archiviati della pagina AI-Tracking: `active` (predefinito), `archived` (prompt in pausa) o `all`. I prompt archiviati non sono più inclusi se non li richiedi.
+</ParamField>
+
 <ParamField query="tags" type="string">
   Array JSON o elenco di Tag dei Prompt separati da virgola.
 </ParamField>
@@ -42,8 +46,8 @@ Per ogni concorrente vengono restituite due metriche di posizione:
   Filtra per sottostringa del nome o del dominio del concorrente.
 </ParamField>
 
-<ParamField query="sortBy" type="string" default="visibility">
-  Uno tra `visibility` (nominato O citato), `mentions`, `position`, `sentiment`, `name`.
+<ParamField query="sortBy" type="string" default="mentions">
+  Uno tra `mentions` (predefinito, Mention Rate — come la pagina dei concorrenti nella dashboard), `visibility` (nominato O citato), `position`, `sentiment`, `name`.
 </ParamField>
 
 <ParamField query="sortDir" type="string" default="desc">

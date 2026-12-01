@@ -16,6 +16,8 @@ This is the same data shown on the Query Fan-outs page in the Finseo dashboard.
 <ParamField query="page" type="integer" default="1">Page number</ParamField>
 <ParamField query="limit" type="integer" default="50">Results per page (max 500)</ParamField>
 
+`meta.totals` and `meta.previousTotals` hold the tiles of the Query Fan-outs page for the current and the previous period: `occurrences` (all fan-out occurrences) and `queries` (unique queries). They cover the whole window, not just the returned page.
+
 <RequestExample>
 ```bash cURL
 curl --request GET \
@@ -76,6 +78,8 @@ data.fanouts.forEach(f => console.log(f.query, f.count));
       "hasMore": true
     },
     "meta": {
+      "totals": { "occurrences": 863, "queries": 156 },
+      "previousTotals": { "occurrences": 790, "queries": 141 },
       "totalResults": 420,
       "totalPrompts": 42,
       "timeframeDays": 30

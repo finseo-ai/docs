@@ -10,21 +10,34 @@ Pro Prompt beziehen sich alle Zahlen auf die KI-Antworten des gewählten Zeitrau
 - `isVisible` — die Marke war in mindestens einer Antwort sichtbar: im Antworttext genannt ODER die eigene Domain als Quelle zitiert
 - `totalMentions` / `mentionRate` — Antworten, die die Marke im Text nennen, und diese Anzahl in % von `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — Antworten, die die eigene Domain (oder einen konfigurierten Domain-Alias) als Quelle zitieren, und diese Anzahl in % von `resultCount` (**Citation Rate**)
+- `lastCheckedAt` — Zeitpunkt der jüngsten KI-Antwort zu diesem Prompt über alle Modelle (ISO 8601, UTC), unabhängig vom gewählten Zeitraum; `null`, wenn der Prompt noch keine Antwort hat
 
 <ParamField path="projectId" type="string" required>
   Projekt-ID.
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="30d">
-  Länge des rollierenden Zeitfensters, z. B. `7d`, `30d`, `90d`.
+  Länge des rollierenden Zeitfensters, z. B. `7d`, `30d`, `90d`. Wird ignoriert, wenn `startDate`/`endDate` gesetzt sind.
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Eigenes Startdatum (`YYYY-MM-DD`). Nur zusammen mit `endDate`; überschreibt `timeframe`.
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Eigenes Enddatum (`YYYY-MM-DD`). Nur zusammen mit `startDate`.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtert die Ergebnisse auf ein einzelnes Modell (z. B. `chatgpt`).
+  Filtert auf ein einzelnes Modell (z. B. `chatgpt`). Alle Werte pro Prompt — Visibility, Nennungen, Citations, Sentiment, Anzahlen — zählen dann nur die Antworten dieses Modells.
 </ParamField>
 
 <ParamField query="language" type="string">
   Filter nach ISO-Sprachcode (z. B. `en`, `de`).
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst.
 </ParamField>
 
 <ParamField query="tags" type="string">

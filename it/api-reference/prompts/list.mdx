@@ -10,6 +10,7 @@ Per ogni Prompt, tutti i conteggi si riferiscono alle risposte AI del periodo se
 - `isVisible` — il brand è stato visibile in almeno una risposta: nominato nel testo della risposta O dominio proprio citato come fonte
 - `totalMentions` / `mentionRate` — risposte che nominano il brand nel testo, e quel conteggio in % di `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — risposte che citano il dominio proprio (o un alias di dominio configurato) come fonte, e quel conteggio in % di `resultCount` (**Citation Rate**)
+- `lastCheckedAt` — momento della risposta AI più recente per questo prompt su qualsiasi modello (ISO 8601, UTC), indipendentemente dal periodo scelto; `null` se il prompt non ha ancora risposte
 
 `avgPosition` nella risposta è la **Mention Depth**: quanto in profondità nel testo della risposta compare la menzione del brand (0% = all'inizio). Non è una posizione in classifica — per il KPI ordinale Position vedi l'[Endpoint dei concorrenti](/it/api-reference/competitors/ranking) (`avgMentionOrder`) e [KPI e metriche](/it/getting-started/kpis).
 
@@ -18,15 +19,27 @@ Per ogni Prompt, tutti i conteggi si riferiscono alle risposte AI del periodo se
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="30d">
-  Durata della finestra mobile, es. `7d`, `30d`, `90d`.
+  Durata della finestra mobile, es. `7d`, `30d`, `90d`. Ignorata se sono impostati `startDate`/`endDate`.
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Inizio di un intervallo personalizzato (`YYYY-MM-DD`). Solo insieme a `endDate`; sovrascrive `timeframe`.
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Fine di un intervallo personalizzato (`YYYY-MM-DD`). Solo insieme a `startDate`.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtra i risultati su un singolo modello (es. `chatgpt`).
+  Filtra su un singolo modello (es. `chatgpt`). Tutti i valori per prompt — visibilità, menzioni, citazioni, sentiment, conteggi — contano allora solo le risposte di quel modello.
 </ParamField>
 
 <ParamField query="language" type="string">
   Filtro per codice lingua ISO (es. `en`, `de`).
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Quali prompt contano, come la scheda Attivi/Archiviati della pagina AI-Tracking: `active` (predefinito), `archived` (prompt in pausa) o `all`. I prompt archiviati non sono più inclusi se non li richiedi.
 </ParamField>
 
 <ParamField query="tags" type="string">

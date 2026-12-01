@@ -29,6 +29,10 @@ Una misma respuesta puede contar tanto en `mentionRate` como en `citationRate`, 
   Filtra los Prompts por idioma.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Qué prompts cuentan, como la pestaña Activos/Archivados de la página AI-Tracking: `active` (por defecto), `archived` (prompts en pausa) o `all`. Los prompts archivados ya no se incluyen salvo que los pidas.
+</ParamField>
+
 <ParamField query="tags" type="string">
   Array JSON o Tags de Prompt separados por comas.
 </ParamField>
@@ -37,8 +41,8 @@ Una misma respuesta puede contar tanto en `mentionRate` como en `citationRate`, 
   Filtra por subcadena del nombre o dominio del competidor.
 </ParamField>
 
-<ParamField query="sortBy" type="string" default="visibility">
-  Uno de `visibility` (nombrada O citada), `mentions`, `position`, `sentiment`, `name`.
+<ParamField query="sortBy" type="string" default="mentions">
+  Uno de `mentions` (por defecto, Mention Rate — como la página de competidores del dashboard), `visibility` (nombrada O citada), `position`, `sentiment`, `name`.
 </ParamField>
 
 <ParamField query="sortDir" type="string" default="desc">

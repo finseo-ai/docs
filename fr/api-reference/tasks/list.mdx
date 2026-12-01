@@ -11,7 +11,7 @@ Les lignes sont compactes et triées par `priorityScore` (impact pondéré par l
 <Note>Le module Tasks est actuellement en bêta. Les tasks sont en lecture seule via l'API — les changements de statut se font dans le dashboard.</Note>
 
 <ParamField path="projectId" type="string" required>L'ID du projet</ParamField>
-<ParamField query="status" type="string" default="open">Statuts séparés par des virgules — `open`, `in_progress`, `done`, `dismissed` ou `all`</ParamField>
+<ParamField query="status" type="string" default="open">Statuts séparés par des virgules — `open`, `in_progress`, `done`, `dismissed` ou `all`. `completed` est accepté comme `done`. Toute autre valeur renvoie `400 VALIDATION_ERROR` avec les valeurs autorisées</ParamField>
 <ParamField query="category" type="string">Filtrer par catégorie — `technical`, `visibility`, `content`, `offsite`, `reputation`, `competitor` ou `setup`</ParamField>
 <ParamField query="minImpact" type="integer">Ne renvoyer que les tasks avec au moins ce score d'impact (1–10)</ParamField>
 <ParamField query="page" type="integer" default="1">Numéro de page</ParamField>

@@ -10,21 +10,34 @@ Par prompt, tous les décomptes se rapportent aux réponses IA de la période s�
 - `isVisible` — la marque a été visible dans au moins une réponse : nommée dans le texte de la réponse OU le domaine propre cité comme source
 - `totalMentions` / `mentionRate` — réponses nommant la marque dans le texte, et ce décompte en % de `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — réponses citant le domaine propre (ou un alias de domaine configuré) comme source, et ce décompte en % de `resultCount` (**Citation Rate**)
+- `lastCheckedAt` — date de la réponse IA la plus récente pour ce prompt, tous modèles confondus (ISO 8601, UTC), indépendamment de la période choisie ; `null` si le prompt n'a encore aucune réponse
 
 <ParamField path="projectId" type="string" required>
   Identifiant du projet.
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="30d">
-  Durée de la fenêtre glissante, p. ex. `7d`, `30d`, `90d`.
+  Durée de la fenêtre glissante, p. ex. `7d`, `30d`, `90d`. Ignorée si `startDate`/`endDate` sont fournis.
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Début d'une plage personnalisée (`YYYY-MM-DD`). Uniquement avec `endDate` ; remplace `timeframe`.
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Fin d'une plage personnalisée (`YYYY-MM-DD`). Uniquement avec `startDate`.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtre les résultats sur un seul modèle (p. ex. `chatgpt`).
+  Filtre sur un seul modèle (p. ex. `chatgpt`). Toutes les valeurs par prompt — visibilité, mentions, citations, sentiment, décomptes — ne comptent alors que les réponses de ce modèle.
 </ParamField>
 
 <ParamField query="language" type="string">
   Filtre par code de langue ISO (p. ex. `en`, `de`).
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Quels prompts comptent, comme l'onglet Actifs/Archivés de la page AI-Tracking : `active` (par défaut), `archived` (prompts en pause) ou `all`. Les prompts archivés ne sont plus inclus tant que vous ne les demandez pas.
 </ParamField>
 
 <ParamField query="tags" type="string">

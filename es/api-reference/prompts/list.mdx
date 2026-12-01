@@ -10,21 +10,34 @@ Por Prompt, todos los recuentos se refieren a las respuestas de IA del periodo s
 - `isVisible` — la marca fue visible en al menos una respuesta: nombrada en el texto de la respuesta O el propio dominio citado como fuente
 - `totalMentions` / `mentionRate` — respuestas que nombran la marca en el texto, y ese recuento como % de `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — respuestas que citan el propio dominio (o un alias de dominio configurado) como fuente, y ese recuento como % de `resultCount` (**Citation Rate**)
+- `lastCheckedAt` — momento de la respuesta de IA más reciente de este prompt en cualquier modelo (ISO 8601, UTC), independientemente del periodo elegido; `null` si el prompt aún no tiene respuestas
 
 <ParamField path="projectId" type="string" required>
   Identificador del proyecto.
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="30d">
-  Longitud de la ventana móvil, p. ej. `7d`, `30d`, `90d`.
+  Longitud de la ventana móvil, p. ej. `7d`, `30d`, `90d`. Se ignora si se indican `startDate`/`endDate`.
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Inicio de un rango propio (`YYYY-MM-DD`). Solo junto con `endDate`; anula `timeframe`.
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Fin de un rango propio (`YYYY-MM-DD`). Solo junto con `startDate`.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtra los resultados a un único modelo (p. ej. `chatgpt`).
+  Filtra a un único modelo (p. ej. `chatgpt`). Todos los valores por prompt — visibilidad, menciones, citas, sentimiento, recuentos — cuentan entonces solo las respuestas de ese modelo.
 </ParamField>
 
 <ParamField query="language" type="string">
   Filtro por código de idioma ISO (p. ej. `en`, `de`).
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Qué prompts cuentan, como la pestaña Activos/Archivados de la página AI-Tracking: `active` (por defecto), `archived` (prompts en pausa) o `all`. Los prompts archivados ya no se incluyen salvo que los pidas.
 </ParamField>
 
 <ParamField query="tags" type="string">

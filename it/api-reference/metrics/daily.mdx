@@ -16,6 +16,7 @@ La risposta riporta il periodo corrente in `today` e il periodo precedente in `y
 | `visibilityRate` | Copertura dei Prompt — % di Prompt tracciati con almeno una risposta visibile (un numero diverso, di solito più alto) |
 | `visible` / `notVisible` | Numero di Prompt con / senza una risposta visibile |
 | `position` | Profondità di menzione — quanto in profondità nel testo della risposta compare la menzione (0 = inizio), non una posizione in classifica |
+| `avgMentionOrder` | Position — rango medio tra tutti i brand nominati in una risposta (1 = nominato per primo, più basso è meglio); `null` senza menzione. La variazione rispetto al periodo precedente è in `changes.avgMentionOrderChange` |
 
 Una risposta può contare sia in `mentionRate` sia in `citationRate`, quindi `responseVisibilityRate ≤ mentionRate + citationRate`.
 
@@ -33,6 +34,10 @@ Una risposta può contare sia in `mentionRate` sia in `citationRate`, quindi `re
 
 <ParamField query="language" type="string">
   Filtra per lingua del Prompt.
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Quali prompt contano, come la scheda Attivi/Archiviati della pagina AI-Tracking: `active` (predefinito), `archived` (prompt in pausa) o `all`. I prompt archiviati non sono più inclusi se non li richiedi.
 </ParamField>
 
 <ParamField query="tags" type="string">

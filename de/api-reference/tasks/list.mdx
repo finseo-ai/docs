@@ -11,7 +11,7 @@ Die Zeilen sind kompakt und nach `priorityScore` sortiert (Impact gewichtet gege
 <Note>Das Tasks-Modul ist aktuell in der Beta. Tasks sind über die API read-only — Statusänderungen passieren im Dashboard.</Note>
 
 <ParamField path="projectId" type="string" required>Die Projekt-ID</ParamField>
-<ParamField query="status" type="string" default="open">Kommaseparierte Status — `open`, `in_progress`, `done`, `dismissed` oder `all`</ParamField>
+<ParamField query="status" type="string" default="open">Kommaseparierte Status — `open`, `in_progress`, `done`, `dismissed` oder `all`. `completed` gilt als `done`. Jeder andere Wert ergibt `400 VALIDATION_ERROR` mit den erlaubten Werten</ParamField>
 <ParamField query="category" type="string">Nach Kategorie filtern — `technical`, `visibility`, `content`, `offsite`, `reputation`, `competitor` oder `setup`</ParamField>
 <ParamField query="minImpact" type="integer">Nur Tasks mit mindestens diesem Impact-Score zurückgeben (1–10)</ParamField>
 <ParamField query="page" type="integer" default="1">Seitennummer</ParamField>

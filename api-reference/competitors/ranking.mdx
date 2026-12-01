@@ -50,6 +50,10 @@ Two position metrics are returned per competitor:
   Filter prompts by language.
 </ParamField>
 
+<ParamField query="promptState" type="string" default="active">
+  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them.
+</ParamField>
+
 <ParamField query="tags" type="string">
   JSON array or comma-separated prompt tags.
 </ParamField>
@@ -58,8 +62,8 @@ Two position metrics are returned per competitor:
   Filter by competitor name or domain substring.
 </ParamField>
 
-<ParamField query="sortBy" type="string" default="visibility">
-  One of `visibility` (named OR cited), `mentions`, `position`, `sentiment`, `name`.
+<ParamField query="sortBy" type="string" default="mentions">
+  One of `mentions` (default, Mention Rate — as the dashboard competitors page), `visibility` (named OR cited), `position`, `sentiment`, `name`.
 </ParamField>
 
 <ParamField query="sortDir" type="string" default="desc">

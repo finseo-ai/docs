@@ -16,6 +16,8 @@ Sono gli stessi dati mostrati nella pagina Query Fan-outs della Dashboard di Fin
 <ParamField query="page" type="integer" default="1">Numero di pagina</ParamField>
 <ParamField query="limit" type="integer" default="50">Risultati per pagina (max 500)</ParamField>
 
+`meta.totals` e `meta.previousTotals` contengono i riquadri della pagina Query Fan-out per il periodo corrente e quello precedente: `occurrences` (tutte le occorrenze dei fan-out) e `queries` (query uniche). Coprono l'intera finestra, non solo la pagina restituita.
+
 <RequestExample>
 ```bash cURL
 curl --request GET \
@@ -76,6 +78,8 @@ data.fanouts.forEach(f => console.log(f.query, f.count));
       "hasMore": true
     },
     "meta": {
+      "totals": { "occurrences": 863, "queries": 156 },
+      "previousTotals": { "occurrences": 790, "queries": 141 },
       "totalResults": 420,
       "totalPrompts": 42,
       "timeframeDays": 30

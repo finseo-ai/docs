@@ -12,7 +12,7 @@ Campos por dia (todas as contagens são respostas de IA daquele dia; veja [KPIs 
 | `totalResults` | Respostas de IA analisadas naquele dia |
 | `visible` / `notVisible` | Respostas em que a marca está visível (nomeada no texto OU domínio próprio citado) / não visível — `visible ÷ totalResults` é a **Visibility** do dashboard |
 | `mentions` | Respostas que nomeiam a marca no texto — `mentions ÷ totalResults` é a **Mention Rate** |
-| `cited` | Respostas que citam o domínio próprio (ou um alias de domínio) como fonte — `cited ÷ totalResults` é a **Citation Rate**. `null` quando o dia foi servido a partir de um rollup que não carrega citações |
+| `cited` | Respostas que citam o domínio próprio (ou um alias de domínio) como fonte — `cited ÷ totalResults` é a **Citation Rate**. Sempre um número (`0` nos dias sem citações do domínio próprio) |
 | `mentionOrder` | Posição ordinal média entre as marcas nomeadas (1 = nomeada primeiro; o KPI **Position** do dashboard), `null` quando a marca não foi nomeada |
 | `position` | Profundidade da menção — a que profundidade do texto da resposta a menção aparece (0 = topo) |
 | `sentiment` | Pontuação média de sentimento (0–100) nas respostas visíveis |
@@ -40,6 +40,10 @@ Campos por dia (todas as contagens são respostas de IA daquele dia; veja [KPIs 
 
 <ParamField query="language" type="string">
   Filtro por idioma do Prompt.
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Quais prompts contam, como a aba Ativos/Arquivados da página AI-Tracking: `active` (padrão), `archived` (prompts pausados) ou `all`. Prompts arquivados não são mais incluídos, a menos que você os peça.
 </ParamField>
 
 <ParamField query="tags" type="string">

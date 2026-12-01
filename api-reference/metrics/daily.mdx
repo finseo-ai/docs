@@ -16,6 +16,7 @@ The response carries the current period under `today` and the previous period un
 | `visibilityRate` | Prompt coverage — % of tracked prompts with at least one visible answer (a different, usually higher number) |
 | `visible` / `notVisible` | Number of prompts with / without a visible answer |
 | `position` | Mention depth — how deep in the answer text the mention appears (0 = top), not a ranking |
+| `avgMentionOrder` | Position — average rank among all brands named in an answer (1 = named first, lower is better); `null` without a mention. The change vs. the previous period is `changes.avgMentionOrderChange` |
 
 An answer can count toward both `mentionRate` and `citationRate`, so `responseVisibilityRate ≤ mentionRate + citationRate`.
 
@@ -49,6 +50,10 @@ An answer can count toward both `mentionRate` and `citationRate`, so `responseVi
 
 <ParamField query="language" type="string">
   Filter by prompt language.
+</ParamField>
+
+<ParamField query="promptState" type="string" default="active">
+  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them.
 </ParamField>
 
 <ParamField query="tags" type="string">
