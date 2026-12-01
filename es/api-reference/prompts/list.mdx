@@ -10,6 +10,7 @@ Por Prompt, todos los recuentos se refieren a las respuestas de IA del periodo s
 - `isVisible` — la marca fue visible en al menos una respuesta: nombrada en el texto de la respuesta O el propio dominio citado como fuente
 - `totalMentions` / `mentionRate` — respuestas que nombran la marca en el texto, y ese recuento como % de `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — respuestas que citan el propio dominio (o un alias de dominio configurado) como fuente, y ese recuento como % de `resultCount` (**Citation Rate**)
+- `lastCheckedAt` — momento de la respuesta de IA más reciente de este prompt en cualquier modelo (ISO 8601, UTC), independientemente del periodo elegido; `null` si el prompt aún no tiene respuestas
 
 <ParamField path="projectId" type="string" required>
   Identificador del proyecto.

@@ -12,7 +12,7 @@ Campos por día (todos los recuentos son respuestas de IA de ese día; consulta 
 | `totalResults` | Respuestas de IA analizadas ese día |
 | `visible` / `notVisible` | Respuestas en las que la marca es visible (nombrada en el texto O propio dominio citado) / no visible — `visible ÷ totalResults` es la **Visibility** del dashboard |
 | `mentions` | Respuestas que nombran la marca en el texto — `mentions ÷ totalResults` es la **Mention Rate** |
-| `cited` | Respuestas que citan el propio dominio (o un alias de dominio) como fuente — `cited ÷ totalResults` es la **Citation Rate**. `null` cuando el día se sirvió desde un rollup que no incluye citaciones |
+| `cited` | Respuestas que citan el propio dominio (o un alias de dominio) como fuente — `cited ÷ totalResults` es la **Citation Rate**. Siempre un número (`0` en los días sin citas del propio dominio) |
 | `mentionOrder` | Posición ordinal media entre las marcas nombradas (1 = nombrada primero; el KPI **Position** del dashboard), `null` cuando la marca no fue nombrada |
 | `position` | Profundidad de mención — a qué profundidad del texto de la respuesta aparece la mención (0 = al principio) |
 | `sentiment` | Puntuación media de sentimiento (0–100) en las respuestas visibles |

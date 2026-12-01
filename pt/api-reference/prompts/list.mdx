@@ -10,6 +10,7 @@ Por Prompt, todas as contagens se referem às respostas de IA do período seleci
 - `isVisible` — a marca esteve visível em pelo menos uma resposta: nomeada no texto da resposta OU com o domínio próprio citado como fonte
 - `totalMentions` / `mentionRate` — respostas que nomeiam a marca no texto, e essa contagem como % de `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — respostas que citam o domínio próprio (ou um alias de domínio configurado) como fonte, e essa contagem como % de `resultCount` (**Citation Rate**)
+- `lastCheckedAt` — momento da resposta de IA mais recente deste prompt em qualquer modelo (ISO 8601, UTC), independentemente do período escolhido; `null` se o prompt ainda não tem respostas
 
 `avgPosition` na resposta é a **Mention Depth**: a que profundidade do texto da resposta a menção da marca aparece (0% = bem no topo). Não é uma posição de ranking — para o KPI ordinal Position, veja o [endpoint de concorrentes](/pt/api-reference/competitors/ranking) (`avgMentionOrder`) e [KPIs explicados](/pt/getting-started/kpis).
 

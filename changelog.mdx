@@ -5,6 +5,15 @@ description: Latest changes to the Finseo API.
 
 # Changelog
 
+## December 2026
+
+### Fixes: `lastCheckedAt`, `cited`, source URLs, task status filter
+
+- **`GET /prompts`**: `lastCheckedAt` is now the time of the newest AI answer for the prompt (any model, independent of the timeframe). It was `null` for most prompts
+- **`GET /metrics/timeseries`**: `cited` is now always a number. Before, days served from the daily rollup returned `null`. The MCP tool `get_visibility_timeseries` returns `citationRatePercent` and `ownDomainCitedAnswers` for every day as well
+- **`GET /sources`**: source URLs are returned without `utm_*` parameters (e.g. `?utm_source=chatgpt.com`). The same applies to the MCP tool `get_top_sources`
+- **`GET /tasks`**: an unknown `status` now returns `400 VALIDATION_ERROR` with the allowed values instead of silently returning every task. `completed` is accepted as `done`. The MCP tool `list_tasks` follows the same rule
+
 ## September 2026
 
 ### Model settings and account limits are now identical in the API and the dashboard

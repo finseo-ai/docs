@@ -12,7 +12,7 @@ Felder pro Tag (alle Zahlen sind KI-Antworten dieses Tages; siehe [KPIs erklärt
 | `totalResults` | Analysierte KI-Antworten an diesem Tag |
 | `visible` / `notVisible` | Antworten, in denen die Marke sichtbar ist (im Text genannt ODER eigene Domain zitiert) / nicht sichtbar — `visible ÷ totalResults` ist die Dashboard-**Visibility** |
 | `mentions` | Antworten, die die Marke im Text nennen — `mentions ÷ totalResults` ist die **Mention Rate** |
-| `cited` | Antworten, die die eigene Domain (oder einen Domain-Alias) als Quelle zitieren — `cited ÷ totalResults` ist die **Citation Rate**. `null`, wenn der Tag aus einem Rollup ohne Citations stammt |
+| `cited` | Antworten, die die eigene Domain (oder einen Domain-Alias) als Quelle zitieren — `cited ÷ totalResults` ist die **Citation Rate**. Immer eine Zahl (`0` an Tagen ohne Zitat der eigenen Domain) |
 | `mentionOrder` | Durchschnittliche ordinale Position unter den genannten Marken (1 = zuerst genannt; der **Position**-KPI im Dashboard), `null`, wenn die Marke nicht genannt wurde |
 | `position` | Mention Depth — wie tief im Antworttext die Nennung erscheint (0 = ganz oben) |
 | `sentiment` | Durchschnittlicher Sentiment-Score (0–100) über die sichtbaren Antworten |

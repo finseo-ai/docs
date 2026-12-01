@@ -10,6 +10,7 @@ Pro Prompt beziehen sich alle Zahlen auf die KI-Antworten des gewählten Zeitrau
 - `isVisible` — die Marke war in mindestens einer Antwort sichtbar: im Antworttext genannt ODER die eigene Domain als Quelle zitiert
 - `totalMentions` / `mentionRate` — Antworten, die die Marke im Text nennen, und diese Anzahl in % von `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — Antworten, die die eigene Domain (oder einen konfigurierten Domain-Alias) als Quelle zitieren, und diese Anzahl in % von `resultCount` (**Citation Rate**)
+- `lastCheckedAt` — Zeitpunkt der jüngsten KI-Antwort zu diesem Prompt über alle Modelle (ISO 8601, UTC), unabhängig vom gewählten Zeitraum; `null`, wenn der Prompt noch keine Antwort hat
 
 <ParamField path="projectId" type="string" required>
   Projekt-ID.

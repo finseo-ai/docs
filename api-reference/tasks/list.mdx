@@ -11,7 +11,7 @@ Rows are compact and sorted by `priorityScore` (impact weighted against effort �
 <Note>The Tasks module is currently in beta. Tasks are read-only via the API — status changes happen in the dashboard.</Note>
 
 <ParamField path="projectId" type="string" required>The project ID</ParamField>
-<ParamField query="status" type="string" default="open">Comma-separated statuses to include — `open`, `in_progress`, `done`, `dismissed`, or `all`</ParamField>
+<ParamField query="status" type="string" default="open">Comma-separated statuses to include — `open`, `in_progress`, `done`, `dismissed`, or `all`. `completed` is accepted as `done`. Any other value returns `400 VALIDATION_ERROR` listing the allowed values</ParamField>
 <ParamField query="category" type="string">Filter by category — `technical`, `visibility`, `content`, `offsite`, `reputation`, `competitor`, or `setup`</ParamField>
 <ParamField query="minImpact" type="integer">Only return tasks with at least this impact score (1–10)</ParamField>
 <ParamField query="page" type="integer" default="1">Page number</ParamField>

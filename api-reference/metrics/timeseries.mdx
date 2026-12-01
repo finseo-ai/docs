@@ -12,7 +12,7 @@ Per-day fields (all counts are AI answers of that day; see [KPIs explained](/get
 | `totalResults` | Analyzed AI answers on that day |
 | `visible` / `notVisible` | Answers where the brand is visible (named in the text OR own domain cited) / not visible — `visible ÷ totalResults` is the dashboard **Visibility** |
 | `mentions` | Answers naming the brand in the text — `mentions ÷ totalResults` is the **Mention Rate** |
-| `cited` | Answers citing the own domain (or a domain alias) as a source — `cited ÷ totalResults` is the **Citation Rate**. `null` when the day was served from a rollup that does not carry citations |
+| `cited` | Answers citing the own domain (or a domain alias) as a source — `cited ÷ totalResults` is the **Citation Rate**. Always a number (`0` on days without own-domain citations) |
 | `mentionOrder` | Average ordinal position among the brands named (1 = named first; the dashboard **Position** KPI), `null` when the brand was not named |
 | `position` | Mention depth — how deep in the answer text the mention appears (0 = top) |
 | `sentiment` | Average sentiment score (0–100) across visible answers |

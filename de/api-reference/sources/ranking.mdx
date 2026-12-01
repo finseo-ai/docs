@@ -5,6 +5,8 @@ api: GET /v1/projects/{projectId}/sources
 
 Listet Domains und URLs auf, die in KI-Antworten zu deinen getrackten Prompts als Citations auftauchen — nützlich, um zu verstehen, welche Quellen die Sichtbarkeit für Finseo-bezogene Anfragen in ChatGPT, Claude und Perplexity treiben.
 
+Die `url` jeder Quelle kommt ohne `utm_*`-Parameter (KI-Engines hängen sie an, z. B. `?utm_source=chatgpt.com`). Alle anderen Parameter bleiben unverändert.
+
 <ParamField path="projectId" type="string" required>
   Projekt-ID.
 </ParamField>

@@ -5,6 +5,8 @@ api: GET /v1/projects/{projectId}/sources
 
 Lists domains and URLs cited in AI answers for your tracked prompts—useful for understanding which sources drive visibility for Finseo-related queries across ChatGPT, Claude, and Perplexity.
 
+The `url` of each source is returned without `utm_*` query parameters (AI engines append them, e.g. `?utm_source=chatgpt.com`). All other parameters stay unchanged.
+
 <ParamField path="projectId" type="string" required>
   Project identifier.
 </ParamField>

@@ -5,6 +5,8 @@ api: GET /v1/projects/{projectId}/sources
 
 Lista os domínios e URLs citados nas respostas de IA para seus Prompts monitorados — útil para entender quais fontes impulsionam a visibilidade em consultas relacionadas à Finseo no ChatGPT, Claude e Perplexity.
 
+A `url` de cada fonte é retornada sem parâmetros `utm_*` (os motores de IA os adicionam, p. ex. `?utm_source=chatgpt.com`). Os demais parâmetros não mudam.
+
 <ParamField path="projectId" type="string" required>
   Identificador do projeto.
 </ParamField>
