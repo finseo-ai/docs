@@ -5,6 +5,16 @@ description: Los últimos cambios en la API de Finseo.
 
 # Changelog
 
+## Diciembre de 2026
+
+### Share of Voice, Visible answers y Prompts with visibility en la API y el MCP
+
+- **`GET /metrics`** y **MCP `get_visibility_metrics`** devuelven tres tiles más del AI-Tracking, con los mismos valores que el dashboard:
+  - `shareOfVoicePercent` (periodo actual) y `changes.shareOfVoiceChange` — **Share of Voice**: menciones propias ÷ menciones de todas las marcas, el mismo valor que tu fila en la página Competitors
+  - `visibleAnswers` (ambos periodos) y `changes.visibleAnswersChange` — **Visible answers**: respuestas que nombran la marca o citan su propio dominio
+  - `promptsWithVisibility` (ambos periodos) y `changes.promptsWithVisibilityChange` — **Prompts with visibility**: Prompts con al menos una respuesta visible
+- **MCP `get_sentiment_overview`** ya no devuelve `shareOfVoice`. Share of Voice está en `get_visibility_metrics` (marca propia) y `get_competitor_ranking` (todas las marcas)
+
 ## Septiembre de 2026
 
 ### Los ajustes de modelos y los límites de cuenta ahora son idénticos en la API y en el dashboard

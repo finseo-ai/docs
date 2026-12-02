@@ -40,7 +40,7 @@ Tutti i tool sono **read-only**: recuperano dati e non li modificano mai.
 | Tool | Descrizione |
 |------|-------------|
 | `list_projects` | Elenca tutti i tuoi progetti con `language`, `isPitch` e `models` (i modelli AI su cui vengono eseguiti i prompt del progetto — i valori validi per il filtro `model` degli altri tool) |
-| `get_visibility_metrics` | KPI di visibilità — il tasso "Visibility" della dashboard (nominato O citato), Mention Rate, Citation Rate e il conteggio "Citations" per il dominio proprio, con confronto rispetto al periodo precedente |
+| `get_visibility_metrics` | KPI di visibilità — il tasso "Visibility" della dashboard (nominato O citato), Mention Rate, Citation Rate e il conteggio "Citations" per il dominio proprio, e i riquadri Share of Voice (`shareOfVoicePercent`), Visible answers (`visibleAnswers`) e Prompts with visibility (`promptsWithVisibility`), con confronto rispetto al periodo precedente |
 | `get_visibility_timeseries` | Visibilità, mention rate, citation rate, menzioni, posizione ordinale (`avgMentionOrder`), profondità di menzione e sentiment per giorno (gli stessi valori del grafico della dashboard) |
 | `list_prompts` | Prompt monitorati con metriche (visibile, mention rate, citation rate), principali competitor e citazioni per prompt (paginati tramite `offset`/`hasMore`) — restituisce l'`id` del prompt usato dagli strumenti di analisi dettagliata dei prompt |
 | `get_prompt_details` | Approfondisci un prompt: metriche per modello e cronologia completa delle risposte (una riga per risposta IA con menzione, profondità, sentiment e brand citati) |
@@ -48,7 +48,7 @@ Tutti i tool sono **read-only**: recuperano dati e non li modificano mai.
 | `get_competitor_ranking` | Ranking dei competitor con il set completo di KPI della dashboard: visibilità (nominato O citato), mention rate, citation rate, menzioni, Share of Voice, posizione ordinale (`avgMentionOrder`), profondità di menzione, quota #1/Top-3, head-to-head e citazioni — restituisce l'`id` del competitor usato dagli strumenti di analisi dettagliata |
 | `get_competitor_gap_analysis` | Gap analysis contro un competitor: risposte in cui appare solo lui (le tue perdite), head-to-head e le tue vittorie — con i prompt concreti dietro |
 | `get_competitor_h2h` | Confronto head-to-head con un competitor: chi viene nominato per primo, ordine medio di menzione e claim comparativi valutati da LLM |
-| `get_sentiment_overview` | Sentiment e Share of Voice: SoV senza limiti con denominatori espliciti, classifica del sentiment per brand con win rate e le affermazioni più negative valutate da LLM |
+| `get_sentiment_overview` | Sentiment: classifica del sentiment per brand con win rate e le affermazioni più negative valutate da LLM |
 | `get_top_sources` | Fonti più citate con conteggi delle citazioni e tipi di fonte |
 | `get_tags` | Elenca i tag con il numero di prompt |
 | `get_query_fanouts` | Query fan-out AI (sotto-query) ordinate per frequenza |

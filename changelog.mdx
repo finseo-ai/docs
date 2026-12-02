@@ -7,6 +7,14 @@ description: Latest changes to the Finseo API.
 
 ## December 2026
 
+### Share of Voice, Visible answers and Prompts with visibility in the API and MCP
+
+- **`GET /metrics`** and **MCP `get_visibility_metrics`** return three more AI-tracking tiles, with the same values as the dashboard:
+  - `shareOfVoicePercent` (current period) and `changes.shareOfVoiceChange` — **Share of Voice**: own mentions ÷ mentions of all brands, the same figure as your row on the Competitors page
+  - `visibleAnswers` (both periods) and `changes.visibleAnswersChange` — **Visible answers**: answers that name the brand or cite its own domain
+  - `promptsWithVisibility` (both periods) and `changes.promptsWithVisibilityChange` — **Prompts with visibility**: prompts with at least one visible answer
+- **MCP `get_sentiment_overview`** no longer returns `shareOfVoice`. Use `get_visibility_metrics` (own brand) or `get_competitor_ranking` (every brand) for Share of Voice
+
 ### API and MCP return the numbers the dashboard shows
 
 - **`promptState`** (`active` | `archived` | `all`, default `active`) on `GET /metrics`, `/metrics/timeseries`, `/prompts`, `/competitors` and `/sources`, and on the MCP tools `get_visibility_metrics`, `get_visibility_timeseries` and `list_prompts`. Like the Active/Archived tab: **archived (paused) prompts are no longer counted by default**, so totals can be lower than before. Pass `promptState=all` for both

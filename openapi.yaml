@@ -124,6 +124,9 @@ components:
         notVisible: { type: integer, description: "Prompts without a visible answer" }
         position: { type: number, nullable: true, description: "Mention depth — how deep in the answer text the mention appears (0 = top); not a ranking" }
         sentiment: { type: number, nullable: true, description: "Average sentiment score 0–100 across visible answers" }
+        visibleAnswers: { type: integer, description: "Visible answers — answers in the period that name the brand or cite its own domain (dashboard \"Visible answers\" tile)" }
+        promptsWithVisibility: { type: integer, nullable: true, description: "Prompts with visibility — prompts with at least one visible answer, counted like the dashboard prompt table (\"Prompts with visibility\" tile). Can differ slightly from `visible`" }
+        shareOfVoicePercent: { type: number, nullable: true, description: "Share of Voice — own mentions ÷ mentions of all brands × 100, the dashboard \"Share of Voice\" tile (same figure as the own row on the Competitors page). Current period (`today`) only; the change is `changes.shareOfVoiceChange`" }
     TimeseriesDay:
       type: object
       description: One calendar day. All counts are AI answers of that day.
@@ -376,7 +379,7 @@ paths:
     get:
       operationId: getDailyMetrics
       summary: Get daily visibility KPIs
-      description: Returns current vs previous period metrics — Visibility (answers where the brand is named in the text OR its own domain is cited as a source), Mention Rate (answers naming the brand), Citation Rate (answers citing the own domain), mentions, citations, position, and sentiment. Accepts either a relative timeframe or an absolute startDate/endDate range; the comparison period is always the same number of days immediately before the current period.
+      description: Returns current vs previous period metrics — Visibility (answers where the brand is named in the text OR its own domain is cited as a source), Mention Rate (answers naming the brand), Citation Rate (answers citing the own domain), mentions, citations, position, sentiment, and the dashboard tiles Share of Voice, Visible answers and Prompts with visibility. Accepts either a relative timeframe or an absolute startDate/endDate range; the comparison period is always the same number of days immediately before the current period.
       tags: [Metrics]
       parameters:
         - $ref: '#/components/parameters/entities'
@@ -417,6 +420,9 @@ paths:
                           citationRateChange: { type: number }
                           positionChange: { type: number }
                           sentimentChange: { type: number }
+                          shareOfVoiceChange: { type: number, nullable: true, description: "Share of Voice change in percentage points" }
+                          visibleAnswersChange: { type: integer, nullable: true, description: "null when the previous period has no answers" }
+                          promptsWithVisibilityChange: { type: integer, nullable: true, description: "null when no prompt has a previous-period value" }
 
   /projects/{projectId}/metrics/timeseries:
     get:
