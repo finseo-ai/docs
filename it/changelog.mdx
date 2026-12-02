@@ -5,6 +5,33 @@ description: Le ultime modifiche alla Finseo API.
 
 # Changelog
 
+## Dicembre 2026
+
+### Share of Voice, Visible answers e Prompts with visibility nell'API e nell'MCP
+
+- **`GET /metrics`** e **MCP `get_visibility_metrics`** restituiscono altri tre riquadri dell'AI-Tracking, con gli stessi valori della dashboard:
+  - `shareOfVoicePercent` (periodo attuale) e `changes.shareOfVoiceChange` — **Share of Voice**: menzioni proprie ÷ menzioni di tutti i brand, lo stesso valore della tua riga nella pagina Competitors
+  - `visibleAnswers` (entrambi i periodi) e `changes.visibleAnswersChange` — **Visible answers**: risposte che nominano il brand o citano il suo dominio
+  - `promptsWithVisibility` (entrambi i periodi) e `changes.promptsWithVisibilityChange` — **Prompts with visibility**: Prompt con almeno una risposta visibile
+- **MCP `get_sentiment_overview`** non restituisce più `shareOfVoice`. Lo Share of Voice è in `get_visibility_metrics` (brand proprio) e `get_competitor_ranking` (tutti i brand)
+
+### API e MCP restituiscono i numeri mostrati dalla dashboard
+
+- **`promptState`** (`active` | `archived` | `all`, predefinito `active`) su `GET /metrics`, `/metrics/timeseries`, `/prompts`, `/competitors` e `/sources`, e sugli strumenti MCP `get_visibility_metrics`, `get_visibility_timeseries` e `list_prompts`. Come la scheda Active/Archived: **i Prompt archiviati (in pausa) non vengono più conteggiati per impostazione predefinita**, quindi i totali possono essere inferiori a prima. Usa `promptState=all` per entrambi
+- **`GET /metrics`**: nuovo `avgMentionOrder` (il KPI Position) in `today`/`yesterday`, e `changes.avgMentionOrderChange`
+- **`GET /prompts`**: accetta `startDate`/`endDate`. Con un filtro `model`, ogni valore è ora quello di quel modello (prima: tutti i modelli)
+- **`GET /fanouts`**: `meta.totals` e `meta.previousTotals` (`occurrences`, `queries`) — i riquadri della pagina Query Fan-outs. MCP `get_query_fanouts` restituisce `previousPeriodOccurrences`
+- **`GET /competitors`**: senza `sortBy` l'ordine è ora per Mention Rate, come nella dashboard (prima: Visibility). `sortBy=visibility` restituisce l'ordine precedente
+- **MCP `list_prompts`**: nuovo `lastAnswerAt` per Prompt
+- **URL delle fonti** (`GET /sources`, MCP `get_top_sources`, `get_answer_content`) restituiti senza parametri di tracking: `utm_*`, `gclid`, `fbclid` e simili, e senza frammento
+
+### Correzioni: `lastCheckedAt`, `cited`, URL delle fonti, filtro di stato dei task
+
+- **`GET /prompts`**: `lastCheckedAt` è ora l'ora della risposta AI più recente per il Prompt (qualsiasi modello, indipendentemente dal periodo). Prima era `null` per la maggior parte dei Prompt
+- **`GET /metrics/timeseries`**: `cited` è ora sempre un numero. Prima, i giorni serviti dal rollup giornaliero restituivano `null`. Anche lo strumento MCP `get_visibility_timeseries` restituisce `citationRatePercent` e `ownDomainCitedAnswers` per ogni giorno
+- **`GET /sources`**: gli URL delle fonti sono restituiti senza parametri `utm_*` (ad es. `?utm_source=chatgpt.com`). Lo stesso vale per lo strumento MCP `get_top_sources`
+- **`GET /tasks`**: uno `status` sconosciuto restituisce ora `400 VALIDATION_ERROR` con i valori ammessi, invece di restituire silenziosamente tutti i task. `completed` è accettato come `done`. Lo strumento MCP `list_tasks` segue la stessa regola
+
 ## Settembre 2026
 
 ### Impostazioni modelli e limiti dell'account ora identici tra API e dashboard

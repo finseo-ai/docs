@@ -9,13 +9,13 @@ All tools on this page are **read-only**.
 
 | Tool | Description |
 |------|-------------|
-| `get_visibility_metrics` | Visibility KPIs — the dashboard "Visibility" rate (named OR cited), Mention Rate, Citation Rate and the own-domain "Citations" count, with previous-period comparison |
+| `get_visibility_metrics` | Visibility KPIs — the dashboard "Visibility" rate (named OR cited), Mention Rate, Citation Rate, the own-domain "Citations" count and the tiles Share of Voice (`shareOfVoicePercent`), Visible answers (`visibleAnswers`) and Prompts with visibility (`promptsWithVisibility`), with previous-period comparison |
 | `get_visibility_timeseries` | Per-day visibility, mention rate, citation rate, mentions, ordinal position (`avgMentionOrder`), mention depth and sentiment (same values as the dashboard chart) |
 | `list_prompts` | Tracked prompts with metrics (visible, mention rate, citation rate), top competitors and per-prompt citations and `lastAnswerAt` (the newest AI answer for the prompt, any model; `null` if none yet) (paginated via `offset`/`hasMore`) — returns the prompt `id` used by the prompt drill-down tools |
 | `get_prompt_details` | Drill into one prompt: per-model metrics and the full answer history (one row per AI answer with mention, depth, sentiment and brands named) |
 | `get_answer_content` | Read the actual AI answers for one prompt on one day: full answer text, brands with sentiment, and every cited source (`concise`/`detailed` format) |
 | `get_top_sources` | Most cited sources with citation counts and source types |
-| `get_sentiment_overview` | Sentiment & Share of Voice: uncapped SoV with explicit denominators, per-brand sentiment leaderboard with win rates and aspect scores, and the most negative LLM-judged statements |
+| `get_sentiment_overview` | Sentiment: per-brand sentiment leaderboard with win rates and aspect scores, and the most negative LLM-judged statements |
 | `get_query_fanouts` | AI query fan-outs (sub-queries) ranked by frequency |
 | `get_entity_tree` | The project's entity tree (companies › sub-brands › products › ingredients), the levels available and `ownOptions` — which of your own entities can be "you" per level. Call it before using `entityLevel` |
 | `get_tags` | List tags with prompt counts |
@@ -73,7 +73,7 @@ Go from overview to detail — the tools chain from broad to a single AI answer:
 
 - **Competitor track:** `get_visibility_metrics` for the big picture → `get_competitor_ranking` to find the competitors that matter (each row carries an `id`) → `get_competitor_gap_analysis` / `get_competitor_h2h` with that `competitorId` for the prompt-level "where do we lose and why".
 - **Prompt track:** `list_prompts` to find the prompts that matter (each row carries an `id`) → `get_prompt_details` with that `promptId` for the per-answer history and available dates → `get_answer_content` with `promptId` + `date` to read the exact AI answer, the brands it names and the sources it cites.
-- **Sentiment track:** `get_sentiment_overview` for Share of Voice, the sentiment leaderboard and the most negative statements about any brand.
+- **Sentiment track:** `get_sentiment_overview` for the sentiment leaderboard and the most negative statements about any brand. Share of Voice comes from `get_visibility_metrics` (own brand) and `get_competitor_ranking` (every brand).
 - **Tasks track:** `list_tasks` for the prioritized optimization backlog (each row carries an `id`) → `get_task_details` with that `taskId` for the full action plan and the evidence behind it.
 
 ### Metric definitions

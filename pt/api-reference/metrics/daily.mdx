@@ -17,6 +17,9 @@ A resposta traz o período atual em `today` e o período anterior em `yesterday`
 | `visible` / `notVisible` | Número de prompts com / sem uma resposta visível |
 | `position` | Profundidade da menção — a que profundidade do texto da resposta a menção aparece (0 = topo), não é um ranking |
 | `avgMentionOrder` | Position — rank médio entre todas as marcas nomeadas em uma resposta (1 = nomeada primeiro, menor é melhor); `null` sem menção. A variação em relação ao período anterior está em `changes.avgMentionOrderChange` |
+| `visibleAnswers` | **Visible answers** — respostas do período que nomeiam a marca ou citam o próprio domínio (o card do dashboard). Variação: `changes.visibleAnswersChange` (`null` quando o período anterior não tem respostas) |
+| `promptsWithVisibility` | **Prompts with visibility** — prompts com pelo menos uma resposta visível, contados como na tabela de prompts do dashboard (o card do dashboard; pode diferir um pouco de `visible`). Variação: `changes.promptsWithVisibilityChange` |
+| `shareOfVoicePercent` | **Share of Voice** — menções próprias ÷ menções de todas as marcas × 100, o card do dashboard (o mesmo valor da sua linha na página Competitors). Só em `today`; a variação em pontos percentuais está em `changes.shareOfVoiceChange` |
 
 Uma resposta pode contar tanto para `mentionRate` quanto para `citationRate`, então `responseVisibilityRate ≤ mentionRate + citationRate`.
 
@@ -93,7 +96,10 @@ print(cur["responseVisibilityRate"], cur["mentionRate"], cur["citationRate"], ch
       "visibilityRate": 66.67,
       "responseVisibilityRate": 59.52,
       "mentionRate": 52.38,
-      "citationRate": 26.19
+      "citationRate": 26.19,
+      "visibleAnswers": 50,
+      "promptsWithVisibility": 28,
+      "shareOfVoicePercent": 18.4
     },
     "yesterday": {
       "date": "2026-08-09",
@@ -107,7 +113,9 @@ print(cur["responseVisibilityRate"], cur["mentionRate"], cur["citationRate"], ch
       "visibilityRate": 52.38,
       "responseVisibilityRate": 50.0,
       "mentionRate": 44.74,
-      "citationRate": 19.74
+      "citationRate": 19.74,
+      "visibleAnswers": 38,
+      "promptsWithVisibility": 22
     },
     "changes": {
       "visibleChange": 6,
@@ -118,7 +126,10 @@ print(cur["responseVisibilityRate"], cur["mentionRate"], cur["citationRate"], ch
       "mentionRateChange": 7.64,
       "citationRateChange": 6.45,
       "positionChange": -5.7,
-      "sentimentChange": 7
+      "sentimentChange": 7,
+      "shareOfVoiceChange": 2.1,
+      "visibleAnswersChange": 12,
+      "promptsWithVisibilityChange": 6
     }
   }
 }
