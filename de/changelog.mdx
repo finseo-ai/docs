@@ -15,6 +15,23 @@ description: Die neuesten Änderungen an der Finseo API.
   - `promptsWithVisibility` (beide Zeiträume) und `changes.promptsWithVisibilityChange` — **Prompts with visibility**: Prompts mit mindestens einer sichtbaren Antwort
 - **MCP `get_sentiment_overview`** gibt kein `shareOfVoice` mehr aus. Share of Voice liefern `get_visibility_metrics` (eigene Marke) und `get_competitor_ranking` (alle Marken)
 
+### API und MCP liefern die Zahlen, die das Dashboard zeigt
+
+- **`promptState`** (`active` | `archived` | `all`, Standard `active`) auf `GET /metrics`, `/metrics/timeseries`, `/prompts`, `/competitors` und `/sources` sowie auf den MCP-Tools `get_visibility_metrics`, `get_visibility_timeseries` und `list_prompts`. Wie der Tab Active/Archived: **archivierte (pausierte) Prompts zählen standardmäßig nicht mehr mit**, Summen können also niedriger sein als bisher. `promptState=all` liefert beide
+- **`GET /metrics`**: neu `avgMentionOrder` (der Position-KPI) in `today`/`yesterday` sowie `changes.avgMentionOrderChange`
+- **`GET /prompts`**: akzeptiert `startDate`/`endDate`. Mit `model`-Filter ist jetzt jeder Wert der dieses Modells (bisher: alle Modelle)
+- **`GET /fanouts`**: `meta.totals` und `meta.previousTotals` (`occurrences`, `queries`) — die Kacheln der Seite Query Fan-outs. MCP `get_query_fanouts` liefert `previousPeriodOccurrences`
+- **`GET /competitors`**: ohne `sortBy` ist die Reihenfolge jetzt Mention Rate, wie im Dashboard (bisher: Visibility). `sortBy=visibility` ergibt die alte Reihenfolge
+- **MCP `list_prompts`**: neu `lastAnswerAt` pro Prompt
+- **Quell-URLs** (`GET /sources`, MCP `get_top_sources`, `get_answer_content`) kommen ohne Tracking-Parameter: `utm_*`, `gclid`, `fbclid` und ähnliche sowie ohne Fragment
+
+### Fixes: `lastCheckedAt`, `cited`, Quell-URLs, Task-Statusfilter
+
+- **`GET /prompts`**: `lastCheckedAt` ist jetzt der Zeitpunkt der neuesten KI-Antwort zum Prompt (beliebiges Modell, unabhängig vom Zeitraum). Bisher war der Wert bei den meisten Prompts `null`
+- **`GET /metrics/timeseries`**: `cited` ist jetzt immer eine Zahl. Bisher lieferten Tage aus dem Tages-Rollup `null`. Das MCP-Tool `get_visibility_timeseries` liefert `citationRatePercent` und `ownDomainCitedAnswers` ebenfalls für jeden Tag
+- **`GET /sources`**: Quell-URLs kommen ohne `utm_*`-Parameter (z. B. `?utm_source=chatgpt.com`). Dasselbe gilt für das MCP-Tool `get_top_sources`
+- **`GET /tasks`**: ein unbekannter `status` liefert jetzt `400 VALIDATION_ERROR` mit den erlaubten Werten, statt stillschweigend alle Tasks zurückzugeben. `completed` wird als `done` akzeptiert. Das MCP-Tool `list_tasks` folgt derselben Regel
+
 ## September 2026
 
 ### Modell-Einstellungen und Account-Limits sind jetzt in API und Dashboard identisch
