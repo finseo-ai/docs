@@ -1,0 +1,48 @@
+---
+title: Follow-up-Beispiele auflisten
+api: GET /v1/projects/{projectId}/follow-ups/examples
+description: Die neuesten KI-Antworten mit ihren Follow-up-Fragen, für einen Prompt oder ein Kriterium.
+---
+
+Liefert die 12 neuesten Antworten im Zeitraum mit dem Follow-up-Block, mit dem der Assistent sie beendet hat: die Fragen (mit angebotenen Optionen und Kriterium), einen genannten nächsten Schritt (`promise`) und ggf. ein Call-to-Action-Label. Das ist der Drill-down der Seite Follow-up-Fragen.
+
+Gib `promptId` (aus [Prompts auflisten](/de/api-reference/prompts/list)) für die Rückfragen eines Prompts an, `criterion` (ein `criterion`-Wert aus [Follow-up-Fragen auflisten](/de/api-reference/follow-ups/list)) für ein Kriterium, oder beides.
+
+<ParamField path="projectId" type="string" required>Die Projekt-ID</ParamField>
+<ParamField query="promptId" type="string">Prompt-ID (UUID)</ParamField>
+<ParamField query="criterion" type="string">Name des Kriteriums, z. B. `Monthly budget`</ParamField>
+<ParamField query="timeframe" type="string" default="14d">Zeitfenster bis gestern (UTC)</ParamField>
+<ParamField query="startDate" type="string">Eigenes Startdatum (YYYY-MM-DD), zusammen mit `endDate`</ParamField>
+<ParamField query="endDate" type="string">Eigenes Enddatum (YYYY-MM-DD), zusammen mit `startDate`</ParamField>
+<ParamField query="model" type="string">Nur Antworten dieses KI-Modells</ParamField>
+<ParamField query="tags" type="string">Kommagetrennte Prompt-Tags</ParamField>
+
+<RequestExample>
+```bash cURL
+curl --request GET \
+  --url 'https://api.finseo.ai/v1/projects/proj_abc123/follow-ups/examples?promptId=e0465730-8f3b-4ed7-9015-6b2ecf933cfb&timeframe=30d' \
+  --header "Authorization: Bearer $FINSEO_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "data": {
+    "examples": [
+      {
+        "promptId": "e0465730-8f3b-4ed7-9015-6b2ecf933cfb",
+        "prompt": "Which CRM vendors are leading the market right now?",
+        "model": "chatgpt",
+        "date": "2026-12-07",
+        "questions": [
+          { "text": "What's your monthly budget?", "options": ["Free", "$100–$300/month", "$300+/month"], "criterion": "Monthly budget", "criteria": ["Monthly budget"] }
+        ],
+        "promise": "If you share your team size, I can narrow this down to a specific recommendation.",
+        "ctaLabel": null
+      }
+    ]
+  }
+}
+```
+</ResponseExample>

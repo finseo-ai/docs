@@ -265,6 +265,13 @@
                 ]
               },
               {
+                "group": "Follow-up questions",
+                "pages": [
+                  "api-reference/follow-ups/list",
+                  "api-reference/follow-ups/examples"
+                ]
+              },
+              {
                 "group": "Tasks",
                 "pages": [
                   "api-reference/tasks/list",
@@ -511,6 +518,13 @@
                 "pages": [
                   "de/api-reference/fanouts/list",
                   "de/api-reference/fanouts/details"
+                ]
+              },
+              {
+                "group": "Follow-up-Fragen",
+                "pages": [
+                  "de/api-reference/follow-ups/list",
+                  "de/api-reference/follow-ups/examples"
                 ]
               },
               {
