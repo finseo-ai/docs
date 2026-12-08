@@ -1,0 +1,83 @@
+---
+title: Follow-up-Fragen auflisten
+api: GET /v1/projects/{projectId}/follow-ups
+description: Die Rückfragen, mit denen KI-Assistenten ihre Antworten auf deine getrackten Prompts beenden, gruppiert nach dem, wonach sie fragen.
+---
+
+Viele KI-Antworten enden mit einer Rückfrage an den Nutzer, etwa *„Wie hoch ist dein monatliches Budget?"* oder *„Welches Frontend-Framework nutzt du?"*. Finseo speichert diese Follow-up-Fragen und gruppiert sie nach **Kriterium**, also dem Merkmal, nach dem der Assistent fragt (Budget, Teamgröße, Hosting …).
+
+Das sind dieselben Daten wie auf der Seite Follow-up-Fragen im Finseo-Dashboard (AI Tracking › Follow-up questions).
+
+<ParamField path="projectId" type="string" required>Die Projekt-ID</ParamField>
+<ParamField query="timeframe" type="string" default="14d">Zeitfenster bis gestern (UTC), z. B. `7d`, `14d`, `30d`, `90d`. Der Vorzeitraum gleicher Länge kommt zum Vergleich mit</ParamField>
+<ParamField query="startDate" type="string">Eigenes Startdatum (YYYY-MM-DD), zusammen mit `endDate`; ersetzt `timeframe`</ParamField>
+<ParamField query="endDate" type="string">Eigenes Enddatum (YYYY-MM-DD), zusammen mit `startDate`</ParamField>
+<ParamField query="model" type="string">Nur Antworten dieses KI-Modells, z. B. `chatgpt`, `gemini`, `ai_overview`, `perplexity`</ParamField>
+<ParamField query="language" type="string">Nur Prompts in diesem Land bzw. dieser Sprache</ParamField>
+<ParamField query="tags" type="string">Kommagetrennte Prompt-Tags</ParamField>
+<ParamField query="tagMatch" type="string" default="any">`any` (Prompt hat einen der Tags) oder `all` (Prompt hat alle Tags)</ParamField>
+
+### Felder der Antwort
+
+- `totals` / `previousTotals`: `answers` (KI-Antworten im Zeitraum), `withFollowUp` (Antworten mit Rückfrage), `questions` (gestellte Fragen), `criteria` (verschiedene Kriterien).
+- `ownVisibility`: Anteil aller Antworten im Zeitraum, in denen deine Marke sichtbar ist (0–1). Vergleichswert für `ownVisibility` je Kriterium.
+- `criteria[]`: eine Zeile pro Kriterium, häufigstes zuerst.
+  - `criterion`, `category` (z. B. `budget`, `situation`, `use_case`)
+  - `answers`, `previousAnswers`: Antworten, die danach fragen, jetzt und im Vorzeitraum
+  - `ownVisibility`: Anteil (0–1) dieser Antworten, in denen deine Marke sichtbar ist
+  - `models`, `wordings[]` (häufigste Formulierungen mit `count`) und `options[]` (angebotene Antwortoptionen mit `count`)
+- `models[]`: je KI-Modell `answers`, `withFollowUp`, `questions` und `previous`.
+- `steps[]`: der Funnel von allen Antworten zu Antworten mit Rückfrage, mit genanntem nächsten Schritt und mit persönlicher Empfehlung.
+- `timeline[]`: pro Tag `answers`, `withFollowUp`, `questions`, `byModel`.
+
+Die konkreten Antworten hinter einem Kriterium oder einem Prompt liefert [Follow-up-Beispiele auflisten](/de/api-reference/follow-ups/examples).
+
+<RequestExample>
+```bash cURL
+curl --request GET \
+  --url 'https://api.finseo.ai/v1/projects/proj_abc123/follow-ups?timeframe=30d' \
+  --header "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    f"https://api.finseo.ai/v1/projects/{project_id}/follow-ups",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    params={"timeframe": "30d"},
+)
+data = response.json()["data"]
+for c in data["criteria"][:10]:
+    print(f"{c['criterion']}: asked in {c['answers']} answers, brand visible in {round(c['ownVisibility'] * 100)}%")
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200
+{
+  "data": {
+    "window": { "startDate": "2026-11-24", "endDate": "2026-12-07", "prevStartDate": "2026-11-10", "prevEndDate": "2026-11-23" },
+    "totals": { "answers": 1050, "withFollowUp": 785, "questions": 1609, "criteria": 35 },
+    "previousTotals": { "answers": 971, "withFollowUp": 365, "questions": 869, "criteria": 35 },
+    "ownVisibility": 0.23,
+    "criteria": [
+      {
+        "id": "8f1c…",
+        "criterion": "Monthly budget",
+        "category": "budget",
+        "answers": 127,
+        "previousAnswers": 58,
+        "ownVisibility": 0.2,
+        "models": ["ai_overview", "chatgpt", "gemini"],
+        "wordings": [{ "text": "What's your monthly budget?", "count": 13 }],
+        "options": [{ "text": "Free", "count": 4 }, { "text": "$100–$300/month", "count": 2 }]
+      }
+    ],
+    "models": [{ "model": "chatgpt", "answers": 350, "withFollowUp": 276, "questions": 540, "previous": { "model": "chatgpt", "answers": 330, "withFollowUp": 120, "questions": 260 } }],
+    "steps": [{ "id": "answers", "answers": 1050, "visible": 239 }, { "id": "asked", "answers": 785, "visible": 180 }],
+    "timeline": [{ "date": "2026-12-07", "answers": 75, "withFollowUp": 58, "questions": 120, "byModel": { "chatgpt": 20 } }]
+  }
+}
+```
+</ResponseExample>

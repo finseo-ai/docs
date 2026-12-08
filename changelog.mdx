@@ -7,6 +7,12 @@ description: Latest changes to the Finseo API.
 
 ## December 2026
 
+### Follow-up questions in the API and MCP
+
+- **New `GET /follow-ups`**: the questions AI assistants ask people back at the end of their answers, grouped by criterion, with totals and the previous period. Same numbers as the Follow-up questions page. See [List Follow-up Questions](/api-reference/follow-ups/list)
+- **New `GET /follow-ups/examples`**: the 12 most recent answers with their follow-up questions for one prompt (`promptId`) or one criterion (`criterion`)
+- **New MCP tool `get_follow_up_questions`** with the same data
+
 ### API and MCP return the numbers the dashboard shows
 
 - **`promptState`** (`active` | `archived` | `all`, default `active`) on `GET /metrics`, `/metrics/timeseries`, `/prompts`, `/competitors` and `/sources`, and on the MCP tools `get_visibility_metrics`, `get_visibility_timeseries` and `list_prompts`. Like the Active/Archived tab: **archived (paused) prompts are no longer counted by default**, so totals can be lower than before. Pass `promptState=all` for both
