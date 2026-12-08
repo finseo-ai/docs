@@ -7,6 +7,11 @@ description: Latest changes to the Finseo API.
 
 ## December 2026
 
+### Docs: default timeframe is 7 days
+
+- The REST endpoints `GET /metrics`, `/metrics/timeseries`, `/prompts`, `/sources`, `/competitors` and `/export` default to `timeframe=7d` (the last 7 days, ending yesterday UTC). The docs said `30d`; the API behaviour has not changed. Pass `timeframe=30d` for a month. The MCP tools keep their default of 30 days (`timeframeDays`)
+- `GET /sources` also strips `msockid`
+
 ### Follow-up questions in the API and MCP
 
 - **New `GET /follow-ups`**: the questions AI assistants ask people back at the end of their answers, grouped by criterion, with totals and the previous period. Same numbers as the Follow-up questions page. See [List Follow-up Questions](/api-reference/follow-ups/list)

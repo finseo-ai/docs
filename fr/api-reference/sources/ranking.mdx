@@ -5,13 +5,13 @@ api: GET /v1/projects/{projectId}/sources
 
 Liste les domaines et URL cités dans les réponses IA pour vos prompts suivis — utile pour comprendre quelles sources génèrent de la visibilité pour les requêtes liées à Finseo sur ChatGPT, Claude et Perplexity.
 
-L'`url` de chaque source est renvoyée sans paramètres de suivi (`utm_*`, `gclid`, `fbclid` et similaires — les moteurs IA les ajoutent, p. ex. `?utm_source=chatgpt.com`) et sans le `#fragment`. Les autres paramètres restent inchangés.
+L'`url` de chaque source est renvoyée sans paramètres de suivi (`utm_*`, `gclid`, `fbclid`, `msockid` et similaires — les moteurs IA les ajoutent, p. ex. `?utm_source=chatgpt.com`) et sans le `#fragment`. Les autres paramètres restent inchangés.
 
 <ParamField path="projectId" type="string" required>
   Identifiant du projet.
 </ParamField>
 
-<ParamField query="timeframe" type="string" default="30d">
+<ParamField query="timeframe" type="string" default="7d">
   Fenêtre glissante pour les Citations.
 </ParamField>
 
