@@ -13,8 +13,8 @@ Die Antwort führt den aktuellen Zeitraum unter `today` und den Vorzeitraum unte
 | `mentionRate` | **Mention Rate** — % der Antworten, die die Marke im Antworttext nennen |
 | `citationRate` | **Citation Rate** — % der Antworten, die die eigene Domain (oder einen konfigurierten Domain-Alias) als Quelle zitieren |
 | `mentions` / `cited` | Absolute Zahlen hinter Mention Rate und Citation Rate (Antworten, jede einmal gezählt) |
-| `visibilityRate` | Prompt-Abdeckung — % der getrackten Prompts mit mindestens einer sichtbaren Antwort (eine andere, meist höhere Zahl) |
-| `visible` / `notVisible` | Anzahl der Prompts mit / ohne sichtbare Antwort |
+| `visibilityRate` | Prompt-Abdeckung — % der im Zeitraum beantworteten Prompts, die mindestens einmal im Antworttext genannt wurden (eine andere, meist höhere Zahl). Derselbe Prompt-Satz wie in der Prompt-Tabelle: Tab, Modell, Tags, Ort |
+| `visible` / `notVisible` | Anzahl der beantworteten Prompts mit / ohne Textnennung |
 | `position` | Mention Depth — wie tief im Antworttext die Nennung erscheint (0 = ganz oben), kein Ranking |
 | `avgMentionOrder` | Position — durchschnittlicher Rang unter allen in einer Antwort genannten Marken (1 = zuerst genannt, niedriger ist besser); `null` ohne Nennung. Die Veränderung zur Vorperiode steht in `changes.avgMentionOrderChange` |
 
@@ -25,7 +25,7 @@ Eine Antwort kann sowohl in `mentionRate` als auch in `citationRate` zählen, da
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="7d">
-  Rollierendes Zeitfenster, z. B. `7d`, `30d`, `90d`.
+  Rollierendes Zeitfenster bis gestern (UTC): `30d` oder nur `30` (beides = 30 Tage). Jeder andere Wert liefert `400 VALIDATION_ERROR`. Wird ignoriert, wenn `startDate`/`endDate` gesetzt sind.
 </ParamField>
 
 <ParamField query="model" type="string">
@@ -33,11 +33,11 @@ Eine Antwort kann sowohl in `mentionRate` als auch in `citationRate` zählen, da
 </ParamField>
 
 <ParamField query="language" type="string">
-  Filter nach Prompt-Sprache.
+  Ortsfilter: ein Ländercode wie in der Ortsauswahl des Dashboards (z. B. `DE`, `US`, `AT`); alte Sprachcodes wie `de` zählen zum Land. Es zählen nur Prompts dieses Orts.
 </ParamField>
 
 <ParamField query="promptState" type="string" default="active">
-  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst.
+  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst. Mit `archived` ohne `startDate`/`endDate` liegt das Fenster wie bei den Dashboard-Kacheln auf den letzten Tagen mit Daten der archivierten Prompts.
 </ParamField>
 
 <ParamField query="tags" type="string">

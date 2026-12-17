@@ -3,7 +3,7 @@ title: Metriken-Zeitreihe
 api: GET /v1/projects/{projectId}/metrics/timeseries
 ---
 
-Gibt tägliche KI-Sichtbarkeits-Metriken für Charts zurück. Jede Zeile in `data.chartData` entspricht einem Kalendertag innerhalb des über `timeframe` abgeleiteten Zeitraums — oder innerhalb von `startDate` / `endDate`, wenn beide angegeben sind. Ideal für Trendlinien zu Finseo in ChatGPT, Claude und Perplexity.
+Gibt tägliche KI-Sichtbarkeits-Metriken für Charts zurück. Jede Zeile in `data.chartData` entspricht einem Kalendertag innerhalb des über `timeframe` abgeleiteten Zeitraums — oder innerhalb von `startDate` / `endDate`, wenn beide angegeben sind. Auch lange Zeiträume (z. B. `365d` oder ein eigener Zeitraum über mehrere Monate) kommen als eine Zeile pro Tag. Ideal für Trendlinien zu Finseo in ChatGPT, Claude und Perplexity.
 
 Felder pro Tag (alle Zahlen sind KI-Antworten dieses Tages; siehe [KPIs erklärt](/de/getting-started/kpis)):
 
@@ -23,7 +23,7 @@ Felder pro Tag (alle Zahlen sind KI-Antworten dieses Tages; siehe [KPIs erklärt
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="7d">
-  Rollierendes Zeitfenster, wenn `startDate` / `endDate` nicht verwendet werden.
+  Rollierendes Zeitfenster bis gestern (UTC): `30d` oder nur `30` (beides = 30 Tage). Jeder andere Wert liefert `400 VALIDATION_ERROR`. Wird ignoriert, wenn `startDate`/`endDate` gesetzt sind.
 </ParamField>
 
 <ParamField query="startDate" type="string">
@@ -39,11 +39,11 @@ Felder pro Tag (alle Zahlen sind KI-Antworten dieses Tages; siehe [KPIs erklärt
 </ParamField>
 
 <ParamField query="language" type="string">
-  Filter nach Prompt-Sprache.
+  Ortsfilter: ein Ländercode wie in der Ortsauswahl des Dashboards (z. B. `DE`, `US`, `AT`); alte Sprachcodes wie `de` zählen zum Land. Es zählen nur Prompts dieses Orts. Gilt für alle Felder, auch für `cited`.
 </ParamField>
 
 <ParamField query="promptState" type="string" default="active">
-  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst.
+  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst. Mit `archived` ohne `startDate`/`endDate` liegt das Fenster wie im Dashboard auf den letzten Tagen mit Daten der archivierten Prompts und kommt als `anchoredWindow` zurück.
 </ParamField>
 
 <ParamField query="tags" type="string">

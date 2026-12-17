@@ -13,8 +13,8 @@ The response carries the current period under `today` and the previous period un
 | `mentionRate` | **Mention Rate** — % of answers naming the brand in the answer text |
 | `citationRate` | **Citation Rate** — % of answers citing the own domain (or a configured domain alias) as a source |
 | `mentions` / `cited` | Absolute counts behind Mention Rate and Citation Rate (answers, each counted once) |
-| `visibilityRate` | Prompt coverage — % of tracked prompts with at least one visible answer (a different, usually higher number) |
-| `visible` / `notVisible` | Number of prompts with / without a visible answer |
+| `visibilityRate` | Prompt coverage — % of the prompts answered in the window that were named in the answer text at least once (a different, usually higher number). Same prompt set as the prompt table: tab, model, tags, location |
+| `visible` / `notVisible` | Number of answered prompts with / without a text mention |
 | `position` | Mention depth — how deep in the answer text the mention appears (0 = top), not a ranking |
 | `avgMentionOrder` | Position — average rank among all brands named in an answer (1 = named first, lower is better); `null` without a mention. The change vs. the previous period is `changes.avgMentionOrderChange` |
 
@@ -25,7 +25,7 @@ An answer can count toward both `mentionRate` and `citationRate`, so `responseVi
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="7d">
-  Rolling window, e.g. `7d`, `30d`, `90d`. Ignored when `startDate`/`endDate` are set.
+  Rolling window ending yesterday (UTC): `30d` or a bare `30` (both = 30 days). Any other value returns `400 VALIDATION_ERROR`. Ignored when `startDate`/`endDate` are set.
 </ParamField>
 
 <ParamField query="startDate" type="string">
@@ -49,11 +49,11 @@ An answer can count toward both `mentionRate` and `citationRate`, so `responseVi
 </ParamField>
 
 <ParamField query="language" type="string">
-  Filter by prompt language.
+  Location filter: a country code as in the dashboard's location select (e.g. `DE`, `US`, `AT`); legacy language codes like `de` count toward that country. Only prompts of that location count.
 </ParamField>
 
 <ParamField query="promptState" type="string" default="active">
-  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them.
+  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them. With `archived` and no `startDate`/`endDate`, the window is anchored to the last days the archived prompts have data, like the dashboard tiles.
 </ParamField>
 
 <ParamField query="tags" type="string">

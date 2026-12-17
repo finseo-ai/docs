@@ -9,10 +9,12 @@ Query-Fan-outs sind verwandte Sub-Queries, die KI-Modelle (ChatGPT, Claude, Perp
 Das sind dieselben Daten wie auf der Query-Fan-outs-Seite im Finseo-Dashboard.
 
 <ParamField path="projectId" type="string" required>Die Projekt-ID</ParamField>
-<ParamField query="timeframe" type="string" default="90d">Zeitfenster — `7d`, `30d`, `90d`, `365d` oder `all` für alle jemals erfassten Fan-outs</ParamField>
+<ParamField query="timeframe" type="string" default="90d">Zeitfenster in UTC-Tagen — `7d`, `30d`, `90d`, `365d` (eine bloße Zahl wie `30` geht auch, max. 365) oder `all` für alle jemals erfassten Fan-outs</ParamField>
 <ParamField query="startDate" type="string">Eigenes Startdatum (YYYY-MM-DD), überschreibt timeframe</ParamField>
 <ParamField query="endDate" type="string">Eigenes Enddatum (YYYY-MM-DD), überschreibt timeframe</ParamField>
-<ParamField query="tags" type="string">Kommaseparierte Tags, um die Quell-Prompts zu filtern</ParamField>
+<ParamField query="tags" type="string">JSON-Array oder kommaseparierte Tags, um die Quell-Prompts zu filtern</ParamField>
+<ParamField query="model" type="string">Nur Fan-outs dieses Modells (z. B. `chatgpt`). Summen und Vorperiode folgen dem Filter</ParamField>
+<ParamField query="language" type="string">Ortsfilter: ein Ländercode wie in der Ortsauswahl des Dashboards (z. B. `DE`, `US`, `AT`); alte Sprachcodes wie `de` zählen zum Land. Es zählen nur Prompts dieses Orts.</ParamField>
 <ParamField query="page" type="integer" default="1">Seitennummer</ParamField>
 <ParamField query="limit" type="integer" default="50">Ergebnisse pro Seite (max. 500)</ParamField>
 

@@ -5,6 +5,41 @@ description: Die neuesten Änderungen an der Finseo API.
 
 # Changelog
 
+## Dezember 2026
+
+### 17. Dezember 2026: Ortsfilter, längere Zeitreihen, keine stillen Kürzungen
+
+API und MCP wenden jetzt dieselben Filter an wie die Dashboard-Seiten und sagen, wenn eine Liste gekürzt ist.
+
+**Ort**
+- Neuer MCP-Parameter `location` (Ländercode wie in der Ortsauswahl des Dashboards, z. B. `DE`) bei `get_visibility_metrics`, `get_visibility_timeseries`, `list_prompts`, `get_competitor_ranking`, `get_top_sources`, `get_sentiment_overview`, `get_follow_up_questions` und `get_query_fanouts`
+- REST `language` nimmt dieselben Werte und filtert jetzt auch `GET /competitors` und `GET /sources` (vorher ohne Wirkung). `GET /fanouts` und `/fanouts/details` akzeptieren `language` und `model`
+- Die Zitate der eigenen Domain folgen dem Ortsfilter. Vorher wurden Zitate aller Länder durch die Antworten eines Landes geteilt
+
+**Prompt-Satz (`promptState`)**
+- Neu bei MCP `get_competitor_ranking`, `get_top_sources` und `get_sentiment_overview` (Standard `all`, wie ihre Seiten). REST `/competitors` und `/sources` zählen standardmäßig ebenfalls beide; die Doku nannte `active`
+- Mit `archived` ohne `startDate`/`endDate` liegt das Fenster wie auf der AI-Tracking-Seite auf den letzten Tagen mit Daten der archivierten Prompts und kommt als `anchoredWindow` zurück (REST `/prompts`, `/competitors`, `/sources`, `/metrics/timeseries` und die MCP-Tools). Share of Voice und Sentiment in `GET /metrics` nutzen dasselbe Fenster
+
+**Zeiträume**
+- MCP `get_visibility_timeseries` hat keine 90-Tage-Grenze mehr: bis 365 Tage, eigene Zeiträume beliebiger Länge. Über 180 Tage kommen Kalenderwochen (`weeks`); `granularity: "day" | "week"` überschreibt das
+- MCP `timeframeDays` muss eine ganze Zahl von 1 bis 365 sein; andere Werte liefern eine klare Fehlermeldung
+- REST `timeframe=30` (ohne `d`) bedeutet 30 Tage. Ungültige Werte liefern `400 VALIDATION_ERROR` statt still 7 Tage
+- `get_prompt_details` akzeptiert `timeframeDays` oder `startDate`/`endDate`
+
+**Zahlen**
+- `GET /prompts` und MCP `list_prompts` liefern `totals`: Summen über alle passenden Prompts, nicht nur die gelieferte Seite
+- `GET /metrics` und `get_visibility_metrics`: Die Prompt-Abdeckung (`visibilityRate`, `promptCoveragePercent`) ist jetzt Prompts mit Textnennung ÷ im Zeitraum beantwortete Prompts, mit denselben Filtern wie die Prompt-Tabelle
+- `totalCitations` der Quellen (`GET /sources`, `get_top_sources`) zählt verschiedene KI-Antworten, die die URL zitieren. Vorher zählten gespeicherte Zitat-Zeilen, manche Antworten doppelt
+- Mit `model`-Filter sind Nennungen die Textnennungen dieses Modells und Citations nur die zitierenden Antworten dieses Modells (Citation Rates über 100 % sind weg). Prompts mit Antworten eines nicht mehr aktiven Modells sind enthalten
+- Wettbewerber: Der `model`-Filter gilt auch, wenn das Standardfenster auf die Daten von heute ausweicht. Ein expliziter Zeitraum `startDate`/`endDate` wird nie mit Daten von heute beantwortet; MCP `get_competitor_ranking` liefert `todayFallback: true`, wenn das Standardfenster ausgewichen ist
+- `get_prompt_details`: Kennzahlen und `perModelMetrics` werden live für das Fenster berechnet, dieselben Zahlen wie die Zeile des Prompts in `list_prompts`. `history[].brandMentioned` ist eine Textnennung; das neue `cited` sagt, ob die eigene Domain zitiert wurde. `sentimentScore` ist eine Zahl. `get_answer_content` liefert `cited` ebenfalls pro Antwort
+- Fan-outs: MCP-`tags` wirken (vorher immer 0 Treffer), `model`-Filter und Vorperiode funktionieren zusammen, die Fenster rechnen in UTC-Tagen
+- Share of Voice ist auf jedem Weg gefüllt, auch wenn die Anfrage über die Ausweich-Datenbank beantwortet wird
+
+**Seiten statt stiller Kürzung (MCP)**
+- `offset` mit `totalCount`/`hasMore` bei `get_top_sources` und `get_competitor_ranking` (`limit` bis 100), `get_follow_up_questions` (Kriterien), `get_entity_tree` (Wettbewerber, `totalCompetitors`) und `get_crawlability_results`
+- Wo eine Grenze bleibt, steht die volle Zahl daneben: `get_sentiment_overview` (Top 30 Marken wie die Seite, `totalBrands`, `brandsTruncated`), `get_follow_up_questions` (`wordingCount`, `optionCount`, `wordingsTruncated`, `optionsTruncated`), `get_answer_content` (`availableDateCount`, `availableDatesTruncated`), `get_entity_tree` (`hiddenChildren` unterhalb der vierten Ebene)
+
 ## September 2026
 
 ### Modell-Einstellungen und Account-Limits sind jetzt in API und Dashboard identisch

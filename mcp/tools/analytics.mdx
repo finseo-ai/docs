@@ -10,20 +10,34 @@ All tools on this page are **read-only**.
 | Tool | Description |
 |------|-------------|
 | `get_visibility_metrics` | Visibility KPIs — the dashboard "Visibility" rate (named OR cited), Mention Rate, Citation Rate and the own-domain "Citations" count, with previous-period comparison |
-| `get_visibility_timeseries` | Per-day visibility, mention rate, citation rate, mentions, ordinal position (`avgMentionOrder`), mention depth and sentiment (same values as the dashboard chart) |
-| `list_prompts` | Tracked prompts with metrics (visible, mention rate, citation rate), top competitors and per-prompt citations and `lastAnswerAt` (the newest AI answer for the prompt, any model; `null` if none yet) (paginated via `offset`/`hasMore`) — returns the prompt `id` used by the prompt drill-down tools |
-| `get_prompt_details` | Drill into one prompt: per-model metrics and the full answer history (one row per AI answer with mention, depth, sentiment and brands named) |
-| `get_answer_content` | Read the actual AI answers for one prompt on one day: full answer text, brands with sentiment, and every cited source (`concise`/`detailed` format) |
-| `get_top_sources` | Most cited sources with citation counts and source types |
-| `get_sentiment_overview` | Sentiment & Share of Voice: uncapped SoV with explicit denominators, per-brand sentiment leaderboard with win rates and aspect scores, and the most negative LLM-judged statements |
-| `get_query_fanouts` | AI query fan-outs (sub-queries) ranked by frequency |
-| `get_follow_up_questions` | The questions AI assistants ask people back after answering your prompts, grouped by criterion (budget, team size …) with answer counts, previous period, your brand's visibility in those answers, typical wordings and offered options. With `promptId` or `criterion`: the 12 most recent answers with their follow-up questions |
-| `get_entity_tree` | The project's entity tree (companies › sub-brands › products › ingredients), the levels available and `ownOptions` — which of your own entities can be "you" per level. Call it before using `entityLevel` |
+| `get_visibility_timeseries` | Per-day visibility, mention rate, citation rate, mentions, ordinal position (`avgMentionOrder`), mention depth and sentiment (same values as the dashboard chart). Windows over 180 days come as calendar weeks (`weeks`) unless you pass `granularity: "day"` |
+| `list_prompts` | Tracked prompts with metrics (visible, mention rate, citation rate), top competitors and per-prompt citations and `lastAnswerAt` (the newest AI answer for the prompt, any model; `null` if none yet) (paginated via `offset`/`hasMore`), plus `totals` over every matching prompt (all pages) — returns the prompt `id` used by the prompt drill-down tools |
+| `get_prompt_details` | Drill into one prompt: metrics and per-model metrics for a window (`timeframeDays` or `startDate`/`endDate`, computed live — the same numbers as the prompt's `list_prompts` row) and the full answer history (one row per AI answer with `brandMentioned` = named in the text, `cited` = own domain cited, depth, sentiment and brands named) |
+| `get_answer_content` | Read the actual AI answers for one prompt on one day: full answer text, brands with sentiment, and every cited source (`concise`/`detailed` format). `availableDates` lists the 30 newest days; `availableDateCount` and `availableDatesTruncated` show whether there are more |
+| `get_top_sources` | Most cited sources with citation counts and source types, the same list as the Sources page. `totalCitations` = distinct AI answers citing the URL. Paginated via `offset`, with `totalCount`/`hasMore` |
+| `get_sentiment_overview` | Per-brand sentiment leaderboard with win rates and aspect scores, and the most negative LLM-judged statements. The leaderboard holds the top 30 brands like the Sentiment page (`brandLimit` max 30); `totalBrands` and `brandsTruncated` show whether the list was cut. Share of Voice comes from `get_visibility_metrics` (`shareOfVoicePercent`) |
+| `get_query_fanouts` | AI query fan-outs (sub-queries) ranked by frequency. Windows in UTC days; with `model` the totals and the previous period follow the filter |
+| `get_follow_up_questions` | The questions AI assistants ask people back after answering your prompts, grouped by criterion (budget, team size …) with answer counts, previous period, your brand's visibility in those answers, typical wordings and offered options. Each criterion shows its 3 most frequent wordings and 6 most frequent options, with `wordingCount`/`optionCount` and `wordingsTruncated`/`optionsTruncated`. Criteria are paginated via `offset`/`hasMore`. With `promptId` or `criterion`: the 12 most recent answers with their follow-up questions |
+| `get_entity_tree` | The project's entity tree (companies › sub-brands › products › ingredients), the levels available and `ownOptions` — which of your own entities can be "you" per level. Call it before using `entityLevel`. Competitors are paginated (`limit` default 25, max 200; `offset`, `totalCompetitors`, `hasMore`); nodes below the fourth level are counted in `hiddenChildren` |
 | `get_tags` | List tags with prompt counts |
 
 The analytics tools accept optional `model` (e.g. `chatgpt`, `perplexity`, `ai_overview`, `copilot`, `gemini`, `grok`) and `tags` filters — the same filters as the dashboard.
 
-`get_visibility_metrics`, `get_visibility_timeseries` and `list_prompts` accept `promptState` — `active` (default, like the Active tab of the AI-tracking page), `archived` (paused prompts) or `all`. Archived prompts are no longer counted unless you ask for them. With a `model` filter, `list_prompts` returns the values of that model. `get_query_fanouts` returns `totalOccurrences` and `previousPeriodOccurrences` as the Query Fan-outs page shows them.
+### Filters
+
+- **`location`** — a country code as in the dashboard's location select (e.g. `DE`, `US`, `AT`; legacy language codes like `de` count toward that country). Only prompts of that location count, including the own-domain citations. Accepted by `get_visibility_metrics`, `get_visibility_timeseries`, `list_prompts`, `get_competitor_ranking`, `get_top_sources`, `get_sentiment_overview`, `get_follow_up_questions` and `get_query_fanouts`. Same values as the REST API `language` parameter.
+- **`promptState`** — `active`, `archived` (paused prompts) or `all`.
+  - `get_visibility_metrics`, `get_visibility_timeseries` and `list_prompts` default to `active`, like the Active tab of the AI-tracking page.
+  - `get_competitor_ranking`, `get_top_sources` and `get_sentiment_overview` default to `all`, like their pages, which have no Active/Archived tab.
+  - With `archived` and no `startDate`/`endDate`, the window is anchored to the last days the archived prompts have data, as on the AI-tracking page. Tools that return the window put it in `anchoredWindow`.
+- **`model`** — mentions are text mentions of that model's answers, citations only that model's cited answers. `list_prompts` also includes prompts with answers from that model in the window when the model is no longer switched on (e.g. a retired model). `get_query_fanouts` filters in the same request as the page, so `totalOccurrences` and `previousPeriodOccurrences` follow the filter.
+- **`tags`** — a list of tag names; `tagMatch: "all"` requires every tag.
+
+### Paging and limits
+
+Tools no longer cut lists silently. `get_top_sources`, `get_competitor_ranking` (`limit` max 100 each), `get_follow_up_questions` (criteria), `get_entity_tree` (competitors) and `get_crawlability_results` page with `offset` and return `totalCount` (or `totalCompetitors`) and `hasMore`. Where a cap remains, the full number comes alongside: `get_sentiment_overview` (`totalBrands`, `brandsTruncated`), `get_follow_up_questions` (`wordingCount`, `optionCount`), `get_answer_content` (`availableDateCount`).
+
+`get_competitor_ranking` returns `todayFallback: true` when the default window was empty and today's partial data is shown instead. An explicit `startDate`/`endDate` range never falls back to today.
 
 `get_visibility_metrics`, `get_visibility_timeseries`, `get_competitor_ranking` and `get_sentiment_overview` also accept `entityLevel` and `ownEntity` (see [Entity levels](#entity-levels)).
 
@@ -46,12 +60,19 @@ Tools report two distinct metrics (see [KPIs explained](/getting-started/kpis)):
 
 ### Timeframes
 
-Every analytics tool defaults to a relative window (`timeframeDays`, default 30, ending yesterday). For an exact period, pass an absolute range instead:
+Every analytics tool defaults to a relative window (`timeframeDays`, default 30, ending yesterday). `timeframeDays` must be a whole number from 1 to 365 (365 = the dashboard's "All time"); any other value returns an error naming the allowed range. For an exact period, pass an absolute range instead:
 
 - `startDate` + `endDate` (both `YYYY-MM-DD`, always together) — overrides `timeframeDays`.
-- Supported on `get_visibility_metrics`, `get_visibility_timeseries` (max 90 days), `get_competitor_ranking`, `get_top_sources`, `get_query_fanouts`, `get_competitor_gap_analysis`, `get_competitor_h2h` and `get_sentiment_overview`.
+- Supported on `get_visibility_metrics`, `get_visibility_timeseries`, `list_prompts`, `get_prompt_details`, `get_competitor_ranking`, `get_top_sources`, `get_query_fanouts`, `get_competitor_gap_analysis`, `get_competitor_h2h` and `get_sentiment_overview`.
 - `get_visibility_metrics` compares the custom range against the same number of days immediately before it.
-- `list_prompts` accepts `startDate`/`endDate` as well.
+
+### Long timeseries
+
+`get_visibility_timeseries` has no 90-day limit. It takes up to 365 days with `timeframeDays` and custom ranges of any length.
+
+- Up to 180 days: one row per day under `days`.
+- Over 180 days: one row per calendar week (Monday–Sunday, cut to the window) under `weeks`, with `weekStart`, `weekEnd` and `days`. Counts are the sums of the days; rates are over the week's answers; `avgMentionOrder`, `mentionDepthPercent` and `sentimentScore` are the mean of the days with answers. No day is left out.
+- `granularity: "day"` or `"week"` overrides the default. The response echoes the `granularity` used.
 
 Example: *"Compare my visibility for July 1–31 against the previous month"* → the assistant calls `get_visibility_metrics` with `startDate: "2026-07-01"`, `endDate: "2026-07-31"`.
 
@@ -84,7 +105,10 @@ The tools return the same numbers as the Finseo dashboard and label them explici
 - **`visibilityRatePercent`** — share of analyzed AI answers where your brand is visible: named in the answer text OR your own domain cited as a source (the dashboard "Visibility" KPI)
 - **`mentionRatePercent`** — share of answers naming your brand in the text (the dashboard "Mention Rate" KPI)
 - **`citationRatePercent`** — share of answers citing your own domain or a domain alias as a source (the dashboard "Citation Rate" KPI)
-- **`promptCoveragePercent`** — share of tracked prompts with at least one visible answer (a different, usually higher number)
+- **`promptCoveragePercent`** — share of the prompts answered in the window that were named in the answer text at least once (`promptsWithMentions`; same prompt set as `list_prompts`: tab, model, tags, location). A different, usually higher number
 - **`brandMentions`** / **`ownDomainCitedAnswers`** — the absolute counts behind Mention Rate and Citation Rate
 - **`ownDomainCitations.total`** — AI answers citing your own domain as a source (the dashboard "Citations" KPI)
+- **`shareOfVoicePercent`** (`get_visibility_metrics`) — own mentions ÷ mentions of all brands in the same answers (the "Share of Voice" tile); follows `promptState` and `location` like the other tiles
+- **`totalCitations`** (`get_top_sources`) — distinct AI answers citing the URL
+- **`totals`** (`list_prompts`) — sums over every prompt the filter matches, not only the returned page: `promptCount`, `answers`, `mentions`, `citedAnswers`, `visibleAnswers` and the three rates over those answers
 - **`visibilityIsMentionOnly`** (competitor ranking) — `true` when the citation leg could not be resolved for that brand and `visibilityRatePercent` equals the mention-based rate
