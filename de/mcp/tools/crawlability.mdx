@@ -8,5 +8,5 @@ description: Crawlability-Analysen starten und lesen, wie gut KI-Engines deine S
 | Tool | Zugriff | Beschreibung |
 |------|--------|-------------|
 | `list_crawlability_analyses` | lesen | Analysen des Kontos: id, Name, Domain, Status, Anzahl URLs, Datum |
-| `get_crawlability_results` | lesen | Ergebnisse pro URL: AI-Lesbarkeit, E-E-A-T-Scores, Probleme und Empfehlungen |
+| `get_crawlability_results` | lesen | Ergebnisse pro URL: AI-Lesbarkeit, E-E-A-T-Scores, Probleme und Empfehlungen. Bis zu 50 URLs pro Aufruf: weiter mit `offset` (`limit` max. 50), solange `hasMore` true ist; `totalCount` ist die Zahl der URLs |
 | `run_crawlability_analysis` | schreiben | Bis zu 20 URLs crawlen. Kostet Credits pro URL (ab Business). Liefert sofort die `analysisId`, Ergebnisse nach ein bis wenigen Minuten |

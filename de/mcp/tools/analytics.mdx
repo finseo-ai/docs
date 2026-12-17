@@ -10,18 +10,46 @@ Alle Tools auf dieser Seite sind **nur lesend**.
 | Tool | Beschreibung |
 |------|-------------|
 | `get_visibility_metrics` | Sichtbarkeits-KPIs — die Dashboard-„Visibility“ (genannt ODER zitiert), Mention Rate, Citation Rate und „Citations“ der eigenen Domain, mit Vergleich zum Vorzeitraum |
-| `get_visibility_timeseries` | Tageswerte für Visibility, Mention Rate, Citation Rate, Nennungen, Position (`avgMentionOrder`), Erwähnungstiefe und Sentiment |
-| `list_prompts` | Getrackte Prompts mit Kennzahlen, Top-Wettbewerbern, Citations pro Prompt und `lastAnswerAt` (jüngste KI-Antwort zum Prompt über alle Modelle; `null` ohne Antwort) — liefert die Prompt-`id` für die Detail-Tools |
-| `get_prompt_details` | Ein Prompt im Detail: Kennzahlen pro Modell und die komplette Antwort-Historie |
-| `get_answer_content` | Die echten KI-Antworten eines Prompts an einem Tag: Volltext, genannte Marken mit Sentiment, alle zitierten Quellen |
-| `get_top_sources` | Meistzitierte Quellen mit Anzahl und Quellentyp |
-| `get_sentiment_overview` | Sentiment & Share of Voice: Leaderboard, Win-Rates, Aspekte und die negativsten Aussagen |
-| `get_query_fanouts` | Fan-out-Suchanfragen der KI, nach Häufigkeit |
-| `get_follow_up_questions` | Die Rückfragen der KI-Assistenten nach ihren Antworten auf deine Prompts, gruppiert nach Kriterium (Budget, Teamgröße …), mit Anzahl, Vorzeitraum, Sichtbarkeit deiner Marke in diesen Antworten, typischen Formulierungen und angebotenen Optionen. Mit `promptId` oder `criterion`: die 12 neuesten Antworten mit ihren Rückfragen |
-| `get_entity_tree` | Der Entitäten-Baum des Projekts (Unternehmen › Sub-Brands › Produkte › Wirkstoffe), verfügbare Ebenen und `ownOptions` |
+| `get_visibility_timeseries` | Tageswerte für Visibility, Mention Rate, Citation Rate, Nennungen, Position (`avgMentionOrder`), Erwähnungstiefe und Sentiment. Zeiträume über 180 Tage kommen als Kalenderwochen (`weeks`), außer du gibst `granularity: "day"` mit |
+| `list_prompts` | Getrackte Prompts mit Kennzahlen, Top-Wettbewerbern, Citations pro Prompt und `lastAnswerAt` (jüngste KI-Antwort zum Prompt über alle Modelle; `null` ohne Antwort), dazu `totals` über alle passenden Prompts (alle Seiten) — liefert die Prompt-`id` für die Detail-Tools |
+| `get_prompt_details` | Ein Prompt im Detail: Kennzahlen gesamt und pro Modell für einen Zeitraum (`timeframeDays` oder `startDate`/`endDate`, live berechnet — dieselben Zahlen wie die Zeile des Prompts in `list_prompts`) und die komplette Antwort-Historie (`brandMentioned` = im Text genannt, `cited` = eigene Domain zitiert) |
+| `get_answer_content` | Die echten KI-Antworten eines Prompts an einem Tag: Volltext, genannte Marken mit Sentiment, alle zitierten Quellen. `availableDates` nennt die 30 jüngsten Tage; `availableDateCount` und `availableDatesTruncated` zeigen, ob es mehr gibt |
+| `get_top_sources` | Meistzitierte Quellen mit Anzahl und Quellentyp, dieselbe Liste wie die Sources-Seite. `totalCitations` = verschiedene KI-Antworten, die die URL zitieren. Seitenweise über `offset`, mit `totalCount`/`hasMore` |
+| `get_sentiment_overview` | Sentiment-Leaderboard pro Marke mit Win-Rates und Aspekten sowie die negativsten Aussagen. Das Leaderboard enthält wie die Sentiment-Seite die Top 30 Marken (`brandLimit` max. 30); `totalBrands` und `brandsTruncated` zeigen, ob gekürzt wurde. Share of Voice liefert `get_visibility_metrics` (`shareOfVoicePercent`) |
+| `get_query_fanouts` | Fan-out-Suchanfragen der KI, nach Häufigkeit. Zeitfenster in UTC-Tagen; mit `model` folgen Summen und Vorperiode dem Filter |
+| `get_follow_up_questions` | Die Rückfragen der KI-Assistenten nach ihren Antworten auf deine Prompts, gruppiert nach Kriterium (Budget, Teamgröße …), mit Anzahl, Vorzeitraum, Sichtbarkeit deiner Marke in diesen Antworten, typischen Formulierungen und angebotenen Optionen. Jedes Kriterium zeigt seine 3 häufigsten Formulierungen und 6 häufigsten Optionen, mit `wordingCount`/`optionCount` und `wordingsTruncated`/`optionsTruncated`. Kriterien seitenweise über `offset`/`hasMore`. Mit `promptId` oder `criterion`: die 12 neuesten Antworten mit ihren Rückfragen |
+| `get_entity_tree` | Der Entitäten-Baum des Projekts (Unternehmen › Sub-Brands › Produkte › Wirkstoffe), verfügbare Ebenen und `ownOptions`. Wettbewerber seitenweise (`limit` Standard 25, max. 200; `offset`, `totalCompetitors`, `hasMore`); Knoten unterhalb der vierten Ebene zählt `hiddenChildren` |
 | `get_tags` | Tags mit Anzahl der Prompts |
 
-Die Analytics-Tools akzeptieren optional `model` und `tags` — dieselben Filter wie im Dashboard. `get_visibility_metrics`, `get_visibility_timeseries` und `list_prompts` akzeptieren außerdem `promptState`: `active` (Standard, wie der Tab Aktiv der AI-Tracking-Seite), `archived` (pausierte Prompts) oder `all`; archivierte Prompts zählen nicht mehr mit, solange du sie nicht anfragst. `list_prompts` nimmt auch `startDate`/`endDate` und liefert mit `model`-Filter die Werte dieses Modells. `get_query_fanouts` liefert `totalOccurrences` und `previousPeriodOccurrences` wie die Query-Fan-outs-Seite. `get_visibility_metrics`, `get_visibility_timeseries`, `get_competitor_ranking` und `get_sentiment_overview` akzeptieren zusätzlich `entityLevel` und `ownEntity`.
+Die Analytics-Tools akzeptieren optional `model` und `tags` — dieselben Filter wie im Dashboard. `get_visibility_metrics`, `get_visibility_timeseries`, `get_competitor_ranking` und `get_sentiment_overview` akzeptieren zusätzlich `entityLevel` und `ownEntity`.
+
+### Filter
+
+- **`location`** — ein Ländercode wie in der Ortsauswahl des Dashboards (z. B. `DE`, `US`, `AT`; alte Sprachcodes wie `de` zählen zum Land). Es zählen nur Prompts dieses Orts, auch bei den Zitaten der eigenen Domain. Gilt für `get_visibility_metrics`, `get_visibility_timeseries`, `list_prompts`, `get_competitor_ranking`, `get_top_sources`, `get_sentiment_overview`, `get_follow_up_questions` und `get_query_fanouts`. Dieselben Werte wie der REST-Parameter `language`.
+- **`promptState`** — `active`, `archived` (pausierte Prompts) oder `all`.
+  - `get_visibility_metrics`, `get_visibility_timeseries` und `list_prompts`: Standard `active`, wie der Tab Aktiv der AI-Tracking-Seite.
+  - `get_competitor_ranking`, `get_top_sources` und `get_sentiment_overview`: Standard `all`, wie ihre Seiten, die keinen Tab Aktiv/Archiviert haben.
+  - Mit `archived` ohne `startDate`/`endDate` liegt das Fenster wie auf der AI-Tracking-Seite auf den letzten Tagen mit Daten der archivierten Prompts. Tools, die das Fenster zurückgeben, nennen es `anchoredWindow`.
+- **`model`** — Nennungen sind Textnennungen in den Antworten dieses Modells, Citations nur die zitierenden Antworten dieses Modells. `list_prompts` enthält auch Prompts mit Antworten dieses Modells im Zeitraum, wenn das Modell nicht mehr aktiv ist (z. B. ein abgeschaltetes Modell). `get_query_fanouts` filtert in derselben Anfrage wie die Seite, daher folgen `totalOccurrences` und `previousPeriodOccurrences` dem Filter.
+- **`tags`** — eine Liste von Tag-Namen; `tagMatch: "all"` verlangt alle Tags.
+
+### Seiten und Grenzen
+
+Die Tools kürzen Listen nicht mehr still. `get_top_sources`, `get_competitor_ranking` (`limit` je max. 100), `get_follow_up_questions` (Kriterien), `get_entity_tree` (Wettbewerber) und `get_crawlability_results` blättern mit `offset` und liefern `totalCount` (bzw. `totalCompetitors`) und `hasMore`. Wo eine Grenze bleibt, steht die volle Zahl daneben: `get_sentiment_overview` (`totalBrands`, `brandsTruncated`), `get_follow_up_questions` (`wordingCount`, `optionCount`), `get_answer_content` (`availableDateCount`).
+
+`get_competitor_ranking` liefert `todayFallback: true`, wenn das Standardfenster leer war und stattdessen die Teildaten von heute gezeigt werden. Ein expliziter Zeitraum `startDate`/`endDate` weicht nie auf heute aus.
+
+### Zeiträume
+
+Jedes Analytics-Tool nutzt standardmäßig ein relatives Fenster (`timeframeDays`, Standard 30, endet gestern). `timeframeDays` muss eine ganze Zahl von 1 bis 365 sein (365 = „All time“ im Dashboard); jeder andere Wert liefert einen Fehler mit dem erlaubten Bereich. Für einen exakten Zeitraum gibst du `startDate` + `endDate` (beide `YYYY-MM-DD`, immer zusammen) an; das überschreibt `timeframeDays`. Das geht bei `get_visibility_metrics`, `get_visibility_timeseries`, `list_prompts`, `get_prompt_details`, `get_competitor_ranking`, `get_top_sources`, `get_query_fanouts`, `get_competitor_gap_analysis`, `get_competitor_h2h` und `get_sentiment_overview`.
+
+### Lange Zeitreihen
+
+`get_visibility_timeseries` hat keine 90-Tage-Grenze mehr: bis 365 Tage über `timeframeDays` und eigene Zeiträume beliebiger Länge.
+
+- Bis 180 Tage: eine Zeile pro Tag unter `days`.
+- Über 180 Tage: eine Zeile pro Kalenderwoche (Montag–Sonntag, auf das Fenster zugeschnitten) unter `weeks`, mit `weekStart`, `weekEnd` und `days`. Zahlen sind die Summen der Tage, Raten beziehen sich auf die Antworten der Woche, `avgMentionOrder`, `mentionDepthPercent` und `sentimentScore` sind der Mittelwert der Tage mit Antworten. Kein Tag fällt weg.
+- `granularity: "day"` oder `"week"` überschreibt den Standard. Die Antwort nennt die verwendete `granularity`.
 
 ### Visibility, Mention Rate und Citation Rate
 
@@ -49,7 +77,10 @@ Die Tools liefern dieselben Zahlen wie das Finseo Dashboard und benennen sie exp
 - **`visibilityRatePercent`** — Anteil der analysierten KI-Antworten, in denen deine Marke sichtbar ist: im Antworttext genannt ODER deine eigene Domain als Quelle zitiert (der „Visibility"-KPI im Dashboard)
 - **`mentionRatePercent`** — Anteil der Antworten, die deine Marke im Text nennen (der „Mention Rate"-KPI im Dashboard)
 - **`citationRatePercent`** — Anteil der Antworten, die deine eigene Domain oder einen Domain-Alias als Quelle zitieren (der „Citation Rate"-KPI im Dashboard)
-- **`promptCoveragePercent`** — Anteil der getrackten Prompts mit mindestens einer sichtbaren Antwort (eine andere, meist höhere Zahl)
+- **`promptCoveragePercent`** — Anteil der im Zeitraum beantworteten Prompts, die mindestens einmal im Antworttext genannt wurden (`promptsWithMentions`; derselbe Prompt-Satz wie `list_prompts`: Tab, Modell, Tags, Ort). Eine andere, meist höhere Zahl
 - **`brandMentions`** / **`ownDomainCitedAnswers`** — die absoluten Zahlen hinter Mention Rate und Citation Rate
 - **`ownDomainCitations.total`** — KI-Antworten, die deine eigene Domain als Quelle zitieren (der „Citations"-KPI im Dashboard)
+- **`shareOfVoicePercent`** (`get_visibility_metrics`) — eigene Nennungen ÷ Nennungen aller Marken in denselben Antworten (die Kachel „Share of Voice“); folgt `promptState` und `location` wie die übrigen Kacheln
+- **`totalCitations`** (`get_top_sources`) — verschiedene KI-Antworten, die die URL zitieren
+- **`totals`** (`list_prompts`) — Summen über alle Prompts, die zum Filter passen, nicht nur die gelieferte Seite: `promptCount`, `answers`, `mentions`, `citedAnswers`, `visibleAnswers` und die drei Raten über diese Antworten
 - **`visibilityIsMentionOnly`** (Wettbewerber-Ranking) — `true`, wenn der Citation-Anteil für diese Marke nicht ermittelt werden konnte und `visibilityRatePercent` der rein mention-basierten Rate entspricht

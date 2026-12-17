@@ -10,10 +10,12 @@ Use this endpoint to drill down from the aggregated fan-out list (`GET /fanouts`
 
 <ParamField path="projectId" type="string" required>The project ID</ParamField>
 <ParamField query="query" type="string" required>The exact fan-out query text (case-insensitive match)</ParamField>
-<ParamField query="timeframe" type="string" default="90d">Time window — `7d`, `30d`, `90d`, `365d`, or `all` to search across all fan-outs ever</ParamField>
+<ParamField query="timeframe" type="string" default="90d">Time window in UTC days — `7d`, `30d`, `90d`, `365d` (a bare number like `30` also works, max 365), or `all` to search across all fan-outs ever</ParamField>
 <ParamField query="startDate" type="string">Custom start date (YYYY-MM-DD)</ParamField>
 <ParamField query="endDate" type="string">Custom end date (YYYY-MM-DD)</ParamField>
-<ParamField query="tags" type="string">Comma-separated tags to filter source prompts</ParamField>
+<ParamField query="tags" type="string">JSON array or comma-separated tags to filter source prompts</ParamField>
+<ParamField query="model" type="string">Only fan-outs from this model (e.g. `chatgpt`). The totals and the previous period follow the filter</ParamField>
+<ParamField query="language" type="string">Location filter: a country code as in the dashboard's location select (e.g. `DE`, `US`, `AT`); legacy language codes like `de` count toward that country. Only prompts of that location count.</ParamField>
 
 <RequestExample>
 ```bash cURL

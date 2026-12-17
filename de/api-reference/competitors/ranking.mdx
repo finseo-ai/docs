@@ -18,24 +18,26 @@ Pro Wettbewerber werden zwei Positions-Metriken zurückgegeben:
 - `avgMentionOrder` — der ordinale **Position**-KPI: durchschnittlicher Rang unter allen in einer Antwort genannten Marken (1 = zuerst genannt, niedriger ist besser). Das ist der `#2.3`-Wert auf der Wettbewerber-Seite im Dashboard.
 - `averagePosition` — **Mention Depth**: wie tief im Antwort*text* die Nennung erscheint (0 % = ganz oben). Keine Ranking-Position; der Name bleibt aus Kompatibilitätsgründen erhalten.
 
+`shareOfVoicePercent` ist in den Zeilen immer gefüllt, auch wenn die Anfrage über den Ausweichweg der Datenbank beantwortet wird (außer mit `search`). Ein expliziter Zeitraum `startDate`/`endDate` ohne Daten liefert eine leere Liste; nur das relative Standardfenster weicht bei leerem Fenster auf die Teildaten von heute aus.
+
 <ParamField path="projectId" type="string" required>
   Projekt-ID.
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="7d">
-  Analysezeitraum, z. B. `7d`, `30d`.
+  Rollierendes Zeitfenster bis gestern (UTC): `30d` oder nur `30` (beides = 30 Tage). Jeder andere Wert liefert `400 VALIDATION_ERROR`. Wird ignoriert, wenn `startDate`/`endDate` gesetzt sind.
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtert die Tracking-Ergebnisse auf ein Modell.
+  Filtert die Tracking-Ergebnisse auf ein Modell. Gilt für alle Werte, auch beim Ausweichen auf die Daten von heute.
 </ParamField>
 
 <ParamField query="language" type="string">
-  Filtert Prompts nach Sprache.
+  Ortsfilter: ein Ländercode wie in der Ortsauswahl des Dashboards (z. B. `DE`, `US`, `AT`); alte Sprachcodes wie `de` zählen zum Land. Es zählen nur Prompts dieses Orts.
 </ParamField>
 
-<ParamField query="promptState" type="string" default="active">
-  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst.
+<ParamField query="promptState" type="string">
+  Welche Prompts zählen. Ohne Angabe zählen aktive und archivierte Prompts, wie auf der Seite Competitors (sie hat keinen Tab Aktiv/Archiviert). `active` = getrackte Prompts, `archived` = pausierte Prompts, `all` = beide. Mit `archived` ohne `startDate`/`endDate` liegt das Fenster wie auf der AI-Tracking-Seite auf den letzten Tagen mit Daten der archivierten Prompts und kommt als `anchoredWindow` zurück.
 </ParamField>
 
 <ParamField query="tags" type="string">
@@ -148,6 +150,7 @@ print([c["name"] for c in competitors if c["isUserBrand"]])
         "promptCount": 42
       }
     ],
+    "anchoredWindow": null,
     "pagination": {
       "page": 1,
       "limit": 20,

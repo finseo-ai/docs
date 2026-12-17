@@ -13,4 +13,4 @@ Alle Tools auf dieser Seite sind **nur lesend**.
 | `get_competitor_gap_analysis` | Gap-Analyse gegen einen Wettbewerber: wo nur er genannt wird, Head-to-Head und deine Gewinne — mit den Prompts dahinter |
 | `get_competitor_h2h` | Head-to-Head: wer zuerst genannt wird, durchschnittliche Position und vergleichende Aussagen der KI |
 
-Typischer Ablauf: `get_competitor_ranking` → Wettbewerber-`id` wählen → `get_competitor_gap_analysis` oder `get_competitor_h2h`.
+Typischer Ablauf: `get_competitor_ranking` → Wettbewerber-`id` wählen → `get_competitor_gap_analysis` oder `get_competitor_h2h`. Alle drei akzeptieren `timeframeDays` oder `startDate`/`endDate`, `model` und `tags`; das Ranking zusätzlich `entityLevel`, `location`, `promptState` (Standard `all`; `archived` verankert das Fenster und liefert es als `anchoredWindow`) und `offset`. Das Ranking ist seitenweise: `limit` (Standard 10, max. 100), `totalCount`, `hasMore`. `todayFallback: true` kennzeichnet ein Standardfenster, das mit den Teildaten von heute beantwortet wurde; ein expliziter Zeitraum weicht nie aus.

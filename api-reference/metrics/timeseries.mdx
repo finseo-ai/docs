@@ -3,7 +3,7 @@ title: Metrics Timeseries
 api: GET /v1/projects/{projectId}/metrics/timeseries
 ---
 
-Returns daily AI visibility metrics for charting. Each row in `data.chartData` corresponds to a calendar day within the timeframe derived from `timeframe`, or within `startDate` / `endDate` when both are provided. Ideal for trend lines for Finseo across ChatGPT, Claude, and Perplexity.
+Returns daily AI visibility metrics for charting. Each row in `data.chartData` corresponds to a calendar day within the timeframe derived from `timeframe`, or within `startDate` / `endDate` when both are provided. Long windows (e.g. `365d` or a custom range over several months) also come as one row per day. Ideal for trend lines for Finseo across ChatGPT, Claude, and Perplexity.
 
 Per-day fields (all counts are AI answers of that day; see [KPIs explained](/getting-started/kpis)):
 
@@ -23,7 +23,7 @@ Per-day fields (all counts are AI answers of that day; see [KPIs explained](/get
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="7d">
-  Rolling window when `startDate` / `endDate` are not used.
+  Rolling window ending yesterday (UTC): `30d` or a bare `30` (both = 30 days). Any other value returns `400 VALIDATION_ERROR`. Ignored when `startDate`/`endDate` are set.
 </ParamField>
 
 <ParamField query="startDate" type="string">
@@ -47,11 +47,11 @@ Per-day fields (all counts are AI answers of that day; see [KPIs explained](/get
 </ParamField>
 
 <ParamField query="language" type="string">
-  Prompt language filter.
+  Location filter: a country code as in the dashboard's location select (e.g. `DE`, `US`, `AT`); legacy language codes like `de` count toward that country. Only prompts of that location count. Applies to every field, including `cited`.
 </ParamField>
 
 <ParamField query="promptState" type="string" default="active">
-  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them.
+  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them. With `archived` and no `startDate`/`endDate`, the window is anchored to the last days the archived prompts have data, like the dashboard, and returned as `anchoredWindow`.
 </ParamField>
 
 <ParamField query="tags" type="string">

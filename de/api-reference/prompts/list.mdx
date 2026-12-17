@@ -10,6 +10,7 @@ Pro Prompt beziehen sich alle Zahlen auf die KI-Antworten des gewählten Zeitrau
 - `isVisible` — die Marke war in mindestens einer Antwort sichtbar: im Antworttext genannt ODER die eigene Domain als Quelle zitiert
 - `totalMentions` / `mentionRate` — Antworten, die die Marke im Text nennen, und diese Anzahl in % von `resultCount` (**Mention Rate**)
 - `ownDomainCitations` / `citationRate` — Antworten, die die eigene Domain (oder einen konfigurierten Domain-Alias) als Quelle zitieren, und diese Anzahl in % von `resultCount` (**Citation Rate**)
+- `totals` — Summen über **alle** Prompts, die zum Filter passen (alle Seiten, nicht nur die gelieferte): `promptCount`, `answers`, `mentions`, `citedAnswers`, `visibleAnswers` sowie `mentionRatePercent`, `citationRatePercent`, `visibilityRatePercent` über diese Antworten
 - `lastCheckedAt` — Zeitpunkt der jüngsten KI-Antwort zu diesem Prompt über alle Modelle (ISO 8601, UTC), unabhängig vom gewählten Zeitraum; `null`, wenn der Prompt noch keine Antwort hat
 
 <ParamField path="projectId" type="string" required>
@@ -17,7 +18,7 @@ Pro Prompt beziehen sich alle Zahlen auf die KI-Antworten des gewählten Zeitrau
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="7d">
-  Länge des rollierenden Zeitfensters, z. B. `7d`, `30d`, `90d`. Wird ignoriert, wenn `startDate`/`endDate` gesetzt sind.
+  Rollierendes Zeitfenster bis gestern (UTC): `30d` oder nur `30` (beides = 30 Tage). Jeder andere Wert liefert `400 VALIDATION_ERROR`. Wird ignoriert, wenn `startDate`/`endDate` gesetzt sind.
 </ParamField>
 
 <ParamField query="startDate" type="string">
@@ -29,15 +30,15 @@ Pro Prompt beziehen sich alle Zahlen auf die KI-Antworten des gewählten Zeitrau
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filtert auf ein einzelnes Modell (z. B. `chatgpt`). Alle Werte pro Prompt — Visibility, Nennungen, Citations, Sentiment, Anzahlen — zählen dann nur die Antworten dieses Modells.
+  Filtert auf ein einzelnes Modell (z. B. `chatgpt`). Alle Werte pro Prompt — Visibility, Nennungen, Citations, Sentiment, Anzahlen — zählen dann nur die Antworten dieses Modells: Nennungen sind Textnennungen, Citations nur die zitierenden Antworten dieses Modells. Prompts mit Antworten dieses Modells im Zeitraum sind auch dann enthalten, wenn das Modell für den Prompt nicht mehr aktiv ist.
 </ParamField>
 
 <ParamField query="language" type="string">
-  Filter nach ISO-Sprachcode (z. B. `en`, `de`).
+  Ortsfilter: ein Ländercode wie in der Ortsauswahl des Dashboards (z. B. `DE`, `US`, `AT`); alte Sprachcodes wie `de` zählen zum Land. Es zählen nur Prompts dieses Orts.
 </ParamField>
 
 <ParamField query="promptState" type="string" default="active">
-  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst.
+  Welche Prompts zählen, wie der Tab Aktiv/Archiviert der AI-Tracking-Seite: `active` (Standard), `archived` (pausierte Prompts) oder `all`. Archivierte Prompts sind nicht mehr enthalten, solange du sie nicht anfragst. Mit `archived` ohne `startDate`/`endDate` liegt das Fenster wie im Dashboard auf den letzten Tagen mit Daten der archivierten Prompts und kommt als `anchoredWindow` zurück.
 </ParamField>
 
 <ParamField query="tags" type="string">
@@ -119,6 +120,17 @@ print(body["totalCount"], first["prompt"], first["mentionRate"], first["citation
       }
     ],
     "totalCount": 48,
+    "totals": {
+      "promptCount": 48,
+      "answers": 1440,
+      "mentions": 612,
+      "citedAnswers": 301,
+      "visibleAnswers": 698,
+      "mentionRatePercent": 42.5,
+      "citationRatePercent": 20.9,
+      "visibilityRatePercent": 48.5
+    },
+    "anchoredWindow": null,
     "currentPage": 1,
     "totalPages": 5,
     "hasMore": true

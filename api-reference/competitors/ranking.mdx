@@ -18,12 +18,14 @@ Two position metrics are returned per competitor:
 - `avgMentionOrder` — the ordinal **Position** KPI: average rank among all brands named in an answer (1 = named first, lower is better). This is the `#2.3`-style value shown on the dashboard competitors page.
 - `averagePosition` — **Mention Depth**: how deep in the answer *text* the mention appears (0% = very top). Not a ranking position; kept under this name for backwards compatibility.
 
+`shareOfVoicePercent` is always filled for the rows, also when the request is answered from the fallback database path (except with `search`). An explicit `startDate`/`endDate` range without data returns an empty list; only the default relative window falls back to today's partial data when the window is empty.
+
 <ParamField path="projectId" type="string" required>
   Project identifier.
 </ParamField>
 
 <ParamField query="timeframe" type="string" default="7d">
-  Analysis window, e.g. `7d`, `30d`. Ignored when `startDate`/`endDate` are set.
+  Rolling window ending yesterday (UTC): `30d` or a bare `30` (both = 30 days). Any other value returns `400 VALIDATION_ERROR`. Ignored when `startDate`/`endDate` are set.
 </ParamField>
 
 <ParamField query="startDate" type="string">
@@ -43,15 +45,15 @@ Two position metrics are returned per competitor:
 </ParamField>
 
 <ParamField query="model" type="string">
-  Filter tracking results to one model.
+  Filter tracking results to one model. Applies to every value, including the fallback to today's data.
 </ParamField>
 
 <ParamField query="language" type="string">
-  Filter prompts by language.
+  Location filter: a country code as in the dashboard's location select (e.g. `DE`, `US`, `AT`); legacy language codes like `de` count toward that country. Only prompts of that location count.
 </ParamField>
 
-<ParamField query="promptState" type="string" default="active">
-  Which prompts count, like the Active/Archived tab of the AI-tracking page: `active` (default), `archived` (paused prompts) or `all`. Archived prompts are no longer included unless you ask for them.
+<ParamField query="promptState" type="string">
+  Which prompts count. Without it, active and archived prompts both count, like the Competitors page (it has no Active/Archived tab). `active` = prompts being tracked, `archived` = paused prompts, `all` = both. With `archived` and no `startDate`/`endDate`, the window is anchored to the last days the archived prompts have data, like the AI-tracking page, and returned as `anchoredWindow`.
 </ParamField>
 
 <ParamField query="tags" type="string">
@@ -164,6 +166,7 @@ print([c["name"] for c in competitors if c["isUserBrand"]])
         "promptCount": 42
       }
     ],
+    "anchoredWindow": null,
     "pagination": {
       "page": 1,
       "limit": 20,
