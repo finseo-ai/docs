@@ -62,7 +62,7 @@
   },
   "footer": {
     "socials": {
-      "website": "https://finseo.ai",
+      "website": "https://www.finseo.ai",
       "linkedin": "https://linkedin.com/company/finseo"
     }
   },
@@ -1488,6 +1488,11 @@
     ]
   },
   "seo": {
-    "indexing": "all"
+    "indexing": "all",
+    "organization": {
+      "name": "Finseo",
+      "legalName": "Finseo GmbH",
+      "url": "https://www.finseo.ai"
+    }
   }
 }
