@@ -7,7 +7,7 @@ description: Projekte auflisten, prüfen, ob ein Projekt schon Daten hat, und Pi
 
 | Tool | Zugriff | Beschreibung |
 |------|--------|-------------|
-| `list_projects` | lesen | Alle Projekte mit `language`, `isPitch` und `models`. Immer der erste Aufruf |
+| `list_projects` | lesen | Alle Projekte mit `language`, `isPitch` und `models`. Der erste Aufruf, wenn du mit einem Projekt arbeitest: Die meisten Projekt-Tools brauchen seine `projectId`. Die Crawlability-Tools kommen ohne aus |
 | `get_project_status` | lesen | Hat das Projekt schon Daten? Aktive Prompts, Prompts mit Antwort, Antworten, erste/letzte Antwort und `ready` |
 | `create_pitch_project` | schreiben | Agenturen: Pitch-Projekt für einen Interessenten anlegen (1, 7 oder 14 Tage, bis zu 50 Prompts, belegt einen Pitch-Slot) |
 | `convert_pitch_project` | schreiben | Agenturen: gewonnenen Pitch in ein Kundenprojekt umwandeln. Die Daten bleiben |
