@@ -1,0 +1,151 @@
+---
+title: "Finseo Index API"
+sidebarTitle: "Overview"
+icon: "chart-line"
+description: Ready-made figures on which brands and websites AI answers name, recommend and cite.
+---
+
+# Index API
+
+We switch on the Index API per account. Write to [support@finseo.ai](mailto:support@finseo.ai) if you want to use it. Until then, every call returns `403` with code `40304`.
+
+<Card title="Get a Core key" icon="key" href="https://core.finseo.ai/api-keys" horizontal>
+  Core and the Index API use keys from core.finseo.ai. Keys of the Finseo app (`sk_live_...`) do not work here.
+</Card>
+
+The Finseo Index measures which brands and websites AI answers name, recommend and cite. You read finished figures; you do not submit prompts. The current editions measure ChatGPT.
+
+Every measurement is an **edition**, for example `2026-12`. [`GET /v1/index/meta`](/core/index-api/meta) lists the editions with their countries and categories. It is free.
+
+## Prices
+
+| Endpoint | Path | Per call | Plus per row |
+|---|---|---|---|
+| [Brand overview](/core/index-api/brand) | `/v1/index/brand` | $0.05 | – |
+| [Website overview](/core/index-api/domain) | `/v1/index/domain` | $0.05 | – |
+| [Sentiment](/core/index-api/sentiment) | `/v1/index/sentiment` | $0.05 | – |
+| [Rankings](/core/index-api/rankings) | `/v1/index/rankings` | $0.05 | $0.001 |
+| [Top websites](/core/index-api/sources) | `/v1/index/sources` | $0.05 | $0.001 |
+| [Top pages](/core/index-api/pages) | `/v1/index/pages` | $0.05 | $0.001 |
+| [Competitors](/core/index-api/competitors) | `/v1/index/competitors` | $0.05 | $0.001 |
+| [Products](/core/index-api/products) | `/v1/index/products` | $0.05 | $0.001 |
+| [Categories](/core/index-api/categories) | `/v1/index/categories` | $0.05 | $0.001 |
+| [Search queries](/core/index-api/queries) | `/v1/index/queries` | $0.05 | $0.001 |
+| [Prompts](/core/index-api/prompts) | `/v1/index/prompts` | $0.05 | $0.002 |
+| [Compare brands](/core/index-api/compare) | `/v1/index/compare` | $0.10 | – |
+| [Editions, categories and terms](/core/index-api/meta) | `/v1/index/meta` | free | – |
+
+Calls that find nothing are free. The current prices are also in `GET /v1/index/meta`.
+
+## Access and limits
+
+| Rule | Value | Error code |
+|---|---|---|
+| Account | Switched on by us | `40304` |
+| Key | The **Index** API is allowed | `40300` |
+| Top-ups | At least $100 in total. The credit works for every API in Core | `40203` |
+| Rows per call | 100 | `40001` |
+| Rows per month (UTC) | 50,000 per account | `42900` |
+| Calls at the same time | 10 per account | `42903` |
+
+Brand, Website and Sentiment count as one row, Compare as one row per brand found. If fewer rows are left this month than you ask for, you get the rows that are left. `meta` is free and needs no top-up. The [request limits of Core](/core/limits) apply as well.
+
+## Choose market, edition and category
+
+- `market`: a country code or `all` (default)
+- `edition`: `YYYY-MM`. Without it you get the newest edition of that market
+- `category`: an `id` from `GET /v1/index/meta`, where the endpoint supports it
+- `engine`: `chatgpt` by default
+
+## Filters and sorting
+
+The lists take `filters`: up to 8 rules, separated by commas. All of them have to hold.
+
+| Field type | Operators |
+|---|---|
+| Number | `=` `!=` `>` `>=` `<` `<=` |
+| Text | `=` `!=` `~` (contains). Upper and lower case do not matter |
+
+`sort` takes a number field, `order` is `asc` or `desc`. Each endpoint page names its fields. To see one brand in one category, use Rankings with `category` and `filters=brand=...`. Encode the values in the URL:
+
+```bash
+curl -G "https://gateway.finseo.ai/v1/index/rankings" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "market=us" \
+  --data-urlencode "type=brands" \
+  --data-urlencode "filters=sentiment>=60,answers>=100" \
+  --data-urlencode "sort=visibility_pct"
+```
+
+Some long lists are only searched in their first entries. The response then has `searched`: the number of entries looked through.
+
+## Fields that exclude each other
+
+Unknown fields and combinations that do not work return `400` with code `40001` and a hint. They cost nothing.
+
+| Endpoint | Rule |
+|---|---|
+| [Top websites](/core/index-api/sources) | `brand` not with `category`, `q`, `min_answers` or `lists`. `own` only with `brand`. `site_type` not with `category` |
+| [Top pages](/core/index-api/pages) | `domain` not with `category`, `q` or `min_answers` |
+| [Rankings](/core/index-api/rankings) | `site_type` only with `type=domains`, and not with `category`. `category` not with `type=publishers` or `type=ai_tools` |
+| [Brand overview](/core/index-api/brand), [Sentiment](/core/index-api/sentiment), [Compare brands](/core/index-api/compare) | No `category` |
+| [Editions, categories and terms](/core/index-api/meta) | No fields at all |
+
+## Paging
+
+Use `limit` (1–100, default 20) and `offset` (up to 9,900). Pass `next_offset` as `offset` until it is `null`.
+
+Most lists return `total`, the number of rows that exist. Where `available` is present, it says how many of them the API hands out. Rankings have no `available`, nor do Top websites without `brand` and Top pages without `domain`. Prompts have neither field.
+
+## Response
+
+| Field | Meaning |
+|---|---|
+| `edition`, `market`, `engine` | What was measured |
+| `measured_from`, `measured_to` | First and last day of the measurement |
+| `answers_in_scope` | Analyzed answers of this market |
+| `cost_usd`, `balance_usd` | Cost of the call and your balance afterwards |
+| `licence` | Terms of use in short |
+| `request` | The call as we understood it, e.g. the brand found for a website |
+| `summary` | The whole scope: `answers`, `countries` and, with a category, `brands_named` |
+| `rows` | Rows returned. They count towards price and monthly limit |
+| `result` | One object: Brand, Website and Sentiment |
+| `results` | A list of rows: all other endpoints |
+
+## Figures
+
+| Field | Meaning |
+|---|---|
+| `rank` | Place by Index Score among the same type, e.g. a retailer among retailers. 1 is best |
+| `overall_rank` | Place among all types. Only in Rankings with `type=all` |
+| `index_score` | Index Score: overall strength in AI answers, made of mentions, citations, recommendations and sentiment. It has no upper limit. Compare it within one country and category |
+| `index_score_error` | Plus or minus this much is chance. Two brands closer than that are level |
+| `visibility_pct` | Share of all answers in scope that name the brand or cite its website. Across all categories this is small even for large brands, so look at a category |
+| `mentioned_pct` | Share of answers that name the brand in the text |
+| `cited_pct` | Share of answers that cite the brand's own website |
+| `share_of_voice_pct` | Share of all mentions of its type (brands, retailers, …) that go to this one |
+| `recommended_pct` | Of the answers naming the brand: share that recommend it |
+| `favoured_pct` | Of the answers naming the brand: share that speak well of it |
+| `criticised_pct` | Of the answers naming the brand: share that criticise it |
+| `sentiment` | How answers speak about the brand, 0 to 100; 50 is neutral |
+| `answers` | Answers that name the brand or cite its website. For a website: answers that link it |
+| `answers_mentioned` | Answers that name the brand |
+
+A figure is `null` when there is no value. `GET /v1/index/meta` returns these explanations as well.
+
+## Send the fields as JSON
+
+Every endpoint also takes `POST` with the same fields as a JSON body. Price and response are the same. `filters` can then be a list:
+
+```bash
+curl "https://gateway.finseo.ai/v1/index/rankings" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"market": "us", "type": "brands", "filters": [["sentiment", ">=", 60]], "limit": 20}'
+```
+
+## License
+
+- You may use the data inside your own product or reports
+- When you publish data, name the source visibly: **Source: Finseo Index (finseo.ai)**
+- You may not resell or republish the data set, or rebuild it

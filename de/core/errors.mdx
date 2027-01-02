@@ -1,0 +1,55 @@
+---
+title: "Fehler in Core"
+sidebarTitle: "Fehler"
+icon: "triangle-exclamation"
+description: Fehlerformat, Fehlercodes und was du tun kannst, für Finseo Core und die Index API.
+---
+
+# Fehler
+
+Jeder Fehler hat eine Meldung und einen Code:
+
+```json
+{
+  "error": "samples: 1-3",
+  "code": 40001
+}
+```
+
+Nutze in deinem Programm `code`. Der Wortlaut von `error` kann sich ändern.
+
+| Code | HTTP | Bedeutung | Was du tun kannst |
+|---|---|---|---|
+| `40001` | 400 | Ein Feld ist unbekannt oder ungültig, oder zwei Felder schließen sich aus. Die Meldung nennt das Feld. Nichts wurde berechnet. Kommt auch mit HTTP `413`, wenn der Body zu groß ist | Korrigiere das Feld |
+| `40100` | 401 | Der `Authorization`-Header fehlt, oder der Key ist unbekannt oder gehört zur Finseo-App | Nimm einen Key von [core.finseo.ai/api-keys](https://core.finseo.ai/api-keys) |
+| `40101` | 401 | Der Key wurde widerrufen oder ist abgelaufen | Erstelle einen neuen Key |
+| `40200` | 402 | Das Guthaben reicht für den Request nicht | Lade Guthaben auf oder aktiviere Auto-Reload |
+| `40201` | 402 | Das Tageslimit des Accounts ist erreicht | Erhöhe es oder warte bis 00:00 UTC |
+| `40202` | 402 | Das Monatslimit des Keys ist erreicht | Erhöhe es oder nutze einen anderen Key |
+| `40203` | 402 | Index API: Es wurden insgesamt noch keine $100 aufgeladen | Lade auf; das Guthaben gilt für jede API |
+| `40300` | 403 | Der Key darf diese API oder Lane nicht nutzen | Ändere die Einschränkungen des Keys |
+| `40301` | 403 | Der Account ist gesperrt | Kontaktiere den Support |
+| `40302` | 403 | Der Account wartet auf die Freigabe | Kontaktiere den Support, wenn es lange dauert |
+| `40304` | 403 | Index API: für deinen Account nicht freigeschaltet | Schreib an support@finseo.ai |
+| `40400` | 404 | Job oder Route existiert nicht | Prüfe ID und Pfad |
+| `40401` | 404 | Index API: Die Marke oder Website steht nicht in dieser Edition und diesem Markt. Kostenlos | Probiere einen der ähnlichen Namen aus der Meldung |
+| `40900` | 409 | `samples` liegt über dem Duplikat-Limit des Accounts | Verringere `samples` oder erhöhe das Limit |
+| `40901` | 409 | Der `Idempotency-Key` wurde schon für einen anderen Request benutzt | Nimm für jeden neuen Request einen neuen Key |
+| `42900` | 429 | Index API: Das monatliche Zeilenlimit ist erreicht | Kontaktiere uns für mehr |
+| `42901` | 429 | Mehr als 2.000 Requests in einer Minute | Warte so lange, wie `Retry-After` angibt |
+| `42902` | 429 | Zu viele offene Jobs. Nichts wurde berechnet | Warte, bis einige fertig sind |
+| `42903` | 429 | Mehr als 10 Index-Aufrufe gleichzeitig. Nichts wurde berechnet | Warte so lange, wie `Retry-After` angibt |
+| `42904` | 429 | Zu viele unbekannte Keys von dieser Adresse | Prüfe den Key und warte so lange, wie `Retry-After` angibt |
+| `50000` | 500 | Bei uns ist etwas schiefgegangen | Versuch es erneut |
+| `50200` | 502 | Die Antwort ist gerade nicht lesbar | Versuch es erneut |
+| `50300` | 503 | Diese API oder Funktion ist noch nicht verfügbar | Nutze eine andere API |
+| `50301` | 503 | Gerade keine Kapazität für diese API in diesem Markt. Nichts wurde berechnet | Versuch es in ein paar Minuten erneut |
+
+## Einen Request wiederholen
+
+- `GET`-Requests kannst du jederzeit wiederholen. Behandle `429` und `5xx` beim Abfragen als „später noch einmal fragen“
+- Wiederhole `POST /v1/jobs` mit demselben [`Idempotency-Key`](/de/core/jobs/create#sicher-wiederholen), damit nichts doppelt berechnet wird
+
+## Fehlgeschlagene Jobs
+
+Ein Job ohne Antwort ist kein Request-Fehler. `GET /v1/jobs/{id}` liefert `200` mit `status: "failed"`, `error` und einem [`error_code`](/de/core/jobs/get#fehlgeschlagene-jobs). Der Preis wird erstattet.

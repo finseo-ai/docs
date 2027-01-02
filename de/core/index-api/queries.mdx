@@ -1,0 +1,153 @@
+---
+title: "Suchanfragen"
+api: GET https://gateway.finseo.ai/v1/index/queries
+description: "Listet die Wörter und Phrasen, nach denen ChatGPT im Web sucht, und wie oft es sie selbst ergänzt."
+---
+
+**Preis:** $0.05 pro Aufruf + $0.001 pro Zeile. Ein Aufruf ohne Treffer ist kostenlos.
+
+<ParamField query="category" type="string">
+  Kategorie-`id` aus `GET /v1/index/meta`, z. B. `Products: Sporting Goods`.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Bis zu 8 Regeln, durch Kommas getrennt; alle müssen zutreffen, z. B. `queries>=100`. Siehe [Filter](/de/core/index-api/overview#filter-und-sortierung). Zahlen: `queries`, `share_pct`, `added_by_ai_pct`. Texte: `text`, `kind`.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  Einer der Werte `queries`, `share_pct`, `added_by_ai_pct`. Ohne Angabe bleibt die Reihenfolge der Liste.
+</ParamField>
+
+<ParamField query="order" type="string" default="desc">
+  `asc` oder `desc`. Wirkt nur zusammen mit `sort`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Zeilen pro Aufruf (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  Erste Zeile (0–9.900). Gib `next_offset` der letzten Response mit, bis es `null` ist.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Ländercode, z. B. `us`, oder `all` für alle Länder zusammen. `uk` geht auch für `gb`. Welche Länder Daten haben, steht in [`GET /v1/index/meta`](/de/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Welche Messung du liest, als `YYYY-MM`. Ohne Angabe kommt die neueste Edition des Markts.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  KI-Engine der Messung. Welche es gibt, steht in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Jede Response hat außerdem die [gemeinsamen Felder](/de/core/index-api/overview#response), zum Beispiel `edition`, `cost_usd` und `summary`. Die Daten stehen in `results`.
+
+| Feld | Bedeutung |
+|---|---|
+| `text`, `kind` | Der Begriff; `kind` ist `word` oder `phrase` |
+| `queries`, `share_pct` | Suchen mit diesem Begriff und ihr Anteil an allen Suchen |
+| `added_by_ai_pct` | Anteil dieser Suchen, in denen der Begriff nicht in der Frage stand |
+| `examples` | Suchen mit der Frage dahinter |
+
+**Die Marken, Websites und Zahlen in der Beispiel-Response sind erfunden.** Listen zeigen nur ihren ersten Eintrag.
+
+<RequestExample>
+
+```bash cURL
+curl -G "https://gateway.finseo.ai/v1/index/queries" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/queries",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/queries?" + new URLSearchParams({
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Erfundene Zahlen
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "queries",
+    "market": "us",
+    "limit": 3,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "category": null,
+  "total": 400,
+  "available": 200,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "text": "best",
+      "kind": "word",
+      "queries": 60000,
+      "share_pct": 60.0,
+      "added_by_ai_pct": 30,
+      "examples": [
+        {
+          "query": "best running shoes beginners",
+          "prompt": "Which running shoes are good for beginners?",
+          "market": "us"
+        }
+      ]
+    }
+  ]
+}
+```
+
+</ResponseExample>

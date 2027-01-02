@@ -1,0 +1,37 @@
+---
+title: "Lanes and prices"
+icon: "gauge"
+description: A lane decides how soon a prompt is answered and what it costs.
+---
+
+You choose a lane for every request. The lane changes the waiting time and the price, not the answer.
+
+| Lane | Typical waiting time | Use it for |
+|---|---|---|
+| `live` | 1–4 minutes | Someone is waiting for the answer |
+| `priority` | 5–15 minutes | Answers you need soon |
+| `standard` (default) | Within 24 hours, as capacity allows | Large batches |
+
+These are typical times, not guarantees. A `live` job without an answer after 20 minutes ends as `failed` and is refunded.
+
+## Price per job
+
+| API | Live | Priority | Standard |
+|---|---|---|---|
+| ChatGPT (`chatgpt`) | $0.0040 | $0.0024 | $0.0012 |
+| Gemini (`gemini`) | $0.0040 | $0.0024 | $0.0012 |
+| Google AI Mode (`ai_mode`) | $0.0040 | $0.0024 | $0.0012 |
+| Google AI Overview (`ai_overview`) | $0.0060 | $0.0036 | $0.0018 |
+
+One job is one prompt asked once. With `samples: 3` you pay for three jobs. The console shows the current prices under **Pricing**.
+
+The [Index API](/core/index-api/overview#prices) has its own prices per call.
+
+## When you pay
+
+- Jobs are charged when you submit them. A request is accepted in full or refused without charge
+- A `failed` job is refunded in full
+- If Google shows no AI Overview, the job ends as `done` with `ai_overview_shown: false` and the search results as citations. A third of the charge is returned
+- `cost_usd` of a job is what it cost after refunds
+
+Every submission creates new jobs, also for a prompt you sent before. To repeat a request safely, send an [`Idempotency-Key`](/core/jobs/create#retry-safely).

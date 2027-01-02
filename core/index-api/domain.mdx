@@ -1,0 +1,164 @@
+---
+title: "Website overview"
+api: GET https://gateway.finseo.ai/v1/index/domain
+description: "Returns how often AI answers cite one website, where, in which categories, with which brands, and its most cited pages."
+---
+
+**Price:** $0.05 per call. A call that finds nothing is free.
+
+If the website is not in the Index, you get `404` with code `40401`, free of charge. Listed subdomains are suggested in the message.
+
+<ParamField query="domain" type="string" required>
+  Website, e.g. `your-website.com`. Subdomains such as `blog.your-website.com` are listed on their own.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Country code, e.g. `us`, or `all` for every country together. `uk` also works for `gb`. The countries with data are listed by [`GET /v1/index/meta`](/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Measurement to read, as `YYYY-MM`. Without it you get the newest edition of the market.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  AI engine of the measurement. The available ones are in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Every response also has the [common fields](/core/index-api/overview#response), such as `edition`, `cost_usd` and `summary`. The data is in `result`.
+
+| Field | Meaning |
+|---|---|
+| `rank` | Place among all websites, 1 is best |
+| `answers`, `answers_pct` | Answers that link the website, and their share of all answers in scope |
+| `cited` | Answers that cite it as a source |
+| `found_in_search` | Answers for which ChatGPT found it in its web search, cited or not |
+| `countries`, `categories`, `brands` | Where and with whom it appears |
+| `top_pages` | Up to 20 of its pages |
+| `totals` | How many entries each full list has |
+
+**The brands, websites and figures in the example response are invented.** Lists show only their first entry.
+
+<RequestExample>
+
+```bash cURL
+# your-website.com: replace with a website
+curl -G "https://gateway.finseo.ai/v1/index/domain" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "domain=your-website.com" \
+  --data-urlencode "market=us"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/domain",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "domain": "your-website.com",  # replace with a website
+        "market": "us",
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/domain?" + new URLSearchParams({
+  domain: "your-website.com",  // replace with a website
+  market: "us",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Invented figures
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.05,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "domain",
+    "market": "us",
+    "domain": "forum.example"
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "rows": 1,
+  "result": {
+    "rank": 5,
+    "domain": "forum.example",
+    "site_type": "social",
+    "answers": 8000,
+    "answers_pct": 8.0,
+    "cited": 4000,
+    "found_in_search": 7000,
+    "inline_links": 500,
+    "links": 20000,
+    "pages": 10000,
+    "prompts": 8000,
+    "countries": [
+      {
+        "rank": 5,
+        "market": "us",
+        "answers_pct": 8.0,
+        "cited": 4000
+      }
+    ],
+    "categories": [
+      {
+        "category": "Products: Sporting Goods",
+        "answers": 1000,
+        "cited": 500
+      }
+    ],
+    "brands": [
+      {
+        "brand": "Example Shoes",
+        "answers": 200
+      }
+    ],
+    "top_pages": [
+      {
+        "url": "https://forum.example/running-shoes",
+        "title": null,
+        "page_type": "Discussion",
+        "answers": 10,
+        "cited": 9,
+        "found_in_search": 4
+      }
+    ],
+    "totals": {
+      "brands": 5000,
+      "categories": 30,
+      "pages": 10000
+    }
+  }
+}
+```
+
+</ResponseExample>

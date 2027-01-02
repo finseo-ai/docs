@@ -1,0 +1,233 @@
+---
+title: "Categories"
+api: GET https://gateway.finseo.ai/v1/index/categories
+description: "Lists the main categories with their leaders, countries, sources, pages, search terms and subcategories. With `category` or `q` you get subcategories."
+---
+
+**Price:** $0.05 per call + $0.001 per row. A call that finds nothing is free.
+
+<ParamField query="category" type="string">
+  Category `id` from `GET /v1/index/meta`, e.g. `Products: Sporting Goods`. Returns its subcategories.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Text the subcategory must contain; searches one `category` or all of them.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Up to 8 rules separated by commas; all of them have to hold, e.g. `answers>=100`. See [filters](/core/index-api/overview#filters-and-sorting). Numbers: `answers`, `share_pct`, `brands_named`. Texts: `name`, `category`, `top_brand`, `top_domain`.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  One of `answers`, `share_pct`, `brands_named`. Without it the list keeps its own order.
+</ParamField>
+
+<ParamField query="order" type="string" default="desc">
+  `asc` or `desc`. Only has an effect together with `sort`.
+</ParamField>
+
+<ParamField query="lists" type="integer" default="5">
+  Entries per short list inside each row (0–10). `0` leaves the lists out. A subcategory only has `countries`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Rows per call (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  First row (0–9,900). Pass `next_offset` of the last response until it is `null`.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Country code, e.g. `us`, or `all` for every country together. `uk` also works for `gb`. The countries with data are listed by [`GET /v1/index/meta`](/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Measurement to read, as `YYYY-MM`. Without it you get the newest edition of the market.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  AI engine of the measurement. The available ones are in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Every response also has the [common fields](/core/index-api/overview#response), such as `edition`, `cost_usd` and `summary`. The data is in `results`.
+
+| Field | Meaning |
+|---|---|
+| `category`, `name` | Full category path and its last part |
+| `parent` | For subcategories: the main category |
+| `answers`, `share_pct` | Answers and their share; for a subcategory, share of its main category |
+| `brands_named` | How many different brands the answers name |
+| `top_brand`, `top_domain` | Brand named and website cited in most answers |
+| `countries`, `brands`, `retailers`, `sources`, `pages`, `search_terms`, `subcategories` | Short lists of a main category, `lists` entries each |
+
+**The brands, websites and figures in the example response are invented.** Lists show only their first entry.
+
+<RequestExample>
+
+```bash cURL
+curl -G "https://gateway.finseo.ai/v1/index/categories" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/categories",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/categories?" + new URLSearchParams({
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Invented figures
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "categories",
+    "market": "us",
+    "limit": 3,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "category": null,
+  "total": 30,
+  "available": 30,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "category": "Products: Sporting Goods",
+      "name": "Sporting Goods",
+      "answers": 10000,
+      "share_pct": 10.0,
+      "brands_named": 5000,
+      "top_brand": {
+        "brand": "Example Shoes",
+        "answers": 2000,
+        "answers_pct": 20.0
+      },
+      "top_domain": {
+        "domain": "forum.example",
+        "cited_pct": 5.0,
+        "cited": 500
+      },
+      "countries": [
+        {
+          "market": "us",
+          "answers": 10000,
+          "share_pct": 10.0
+        }
+      ],
+      "brands": [
+        {
+          "rank": 1,
+          "brand": "Example Shoes",
+          "domain": "example-shoes.example",
+          "index_score": 90.0,
+          "visibility_pct": 20.0,
+          "share_of_voice_pct": 5.0,
+          "sentiment": 72.0,
+          "answers": 2000
+        }
+      ],
+      "retailers": [
+        {
+          "rank": 1,
+          "brand": "Example Store",
+          "domain": "example-store.example",
+          "index_score": 80.0,
+          "visibility_pct": 18.0,
+          "share_of_voice_pct": 10.0,
+          "sentiment": 60.0,
+          "answers": 1800
+        }
+      ],
+      "sources": [
+        {
+          "rank": 1,
+          "domain": "forum.example",
+          "answers": 1000,
+          "answers_pct": 10.0,
+          "cited": 500
+        }
+      ],
+      "pages": [
+        {
+          "rank": 1,
+          "url": "https://forum.example/running-shoes",
+          "title": "Example page",
+          "domain": "forum.example",
+          "answers": 10
+        }
+      ],
+      "search_terms": [
+        {
+          "text": "best",
+          "queries": 8000,
+          "share_pct": 80.0,
+          "added_by_ai_pct": 30.0
+        }
+      ],
+      "subcategories_total": 500,
+      "subcategories": [
+        {
+          "category": "Sporting Goods > Example Category > Running Shoes",
+          "name": "Running Shoes",
+          "answers": 50,
+          "top_brand": "Example Shoes",
+          "top_domain": "forum.example"
+        }
+      ]
+    }
+  ]
+}
+```
+
+</ResponseExample>

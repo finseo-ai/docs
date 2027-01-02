@@ -1,0 +1,125 @@
+---
+title: "Editions, categories and terms"
+api: GET https://gateway.finseo.ai/v1/index/meta
+description: "Lists the editions with their countries and categories, and the prices, limits and filter fields. Free."
+---
+
+Start here. The other endpoints take `market`, `edition`, `engine` and `category` exactly as listed in this response. The call takes no fields, costs nothing and works before the first top-up. The Index API has to be switched on for your account.
+
+## Response
+
+| Field | Meaning |
+|---|---|
+| `editions` | One entry per edition, market and engine: measurement days, number of `answers`, `brands` and `domains`, and the `categories` with their `id`. `complete` says whether all collected answers are analyzed |
+| `prices` | Price per call and per row of every endpoint |
+| `limits` | Rows per call and month, and the first top-up |
+| `figures` | What the fields mean, in English |
+| `filters` | Operators and the filter fields of every list |
+| `licence` | Terms of use in short |
+
+The example is shortened, and its counts are invented.
+
+<RequestExample>
+
+```bash cURL
+curl "https://gateway.finseo.ai/v1/index/meta" \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/meta",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const res = await fetch("https://gateway.finseo.ai/v1/index/meta", {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "editions": [
+    {
+      "edition": "2026-12",
+      "market": "us",
+      "engine": "chatgpt",
+      "answers": 100000,
+      "brands": 5000,
+      "domains": 20000,
+      "categories": [
+        {
+          "id": "Products: Sporting Goods",
+          "answers": 10000
+        }
+      ],
+      "complete": true,
+      "measured_from": "2026-12-07",
+      "measured_to": "2026-12-23"
+    }
+  ],
+  "prices": [
+    {
+      "endpoint": "brand",
+      "usd_per_call": 0.05,
+      "usd_per_row": 0
+    },
+    {
+      "endpoint": "rankings",
+      "usd_per_call": 0.05,
+      "usd_per_row": 0.001
+    }
+  ],
+  "limits": {
+    "rows_per_call": 100,
+    "rows_per_month": 50000,
+    "first_topup_usd": 100
+  },
+  "figures": {
+    "rank": "Place by index_score, 1 is best."
+  },
+  "filters": {
+    "operators": [
+      "=",
+      "!=",
+      ">",
+      ">=",
+      "<",
+      "<=",
+      "~"
+    ],
+    "up_to": 8,
+    "example": "filters=sentiment>=60,answers>=100",
+    "fields": {
+      "queries": {
+        "numbers": [
+          "queries",
+          "share_pct",
+          "added_by_ai_pct"
+        ],
+        "texts": [
+          "text",
+          "kind"
+        ]
+      }
+    }
+  },
+  "licence": "Use inside your own product or reports is allowed. …",
+  "cost_usd": 0
+}
+```
+
+</ResponseExample>

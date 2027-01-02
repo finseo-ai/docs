@@ -1,0 +1,155 @@
+---
+title: "Wettbewerber"
+api: GET https://gateway.finseo.ai/v1/index/competitors
+description: "Listet die Marken, die in denselben Antworten wie deine Marke vorkommen, mit ihren eigenen Kennzahlen und den direkten Vergleichen."
+---
+
+**Preis:** $0.05 pro Aufruf + $0.001 pro Zeile. Ein Aufruf ohne Treffer ist kostenlos.
+
+<ParamField query="brand" type="string" required>
+  Markenname oder Website, z. B. `Your Brand` oder `your-website.com`.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Bis zu 8 Regeln, durch Kommas getrennt; alle müssen zutreffen, z. B. `shared_answers>=100`. Siehe [Filter](/de/core/index-api/overview#filter-und-sortierung). Zahlen: `shared_answers`, `rank`, `index_score`, `visibility_pct`, `sentiment`, `won`, `lost`. Texte: `brand`, `domain`, `type`.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  Einer der Werte `shared_answers`, `rank`, `index_score`, `visibility_pct`, `sentiment`, `won`, `lost`. Ohne Angabe bleibt die Reihenfolge der Liste.
+</ParamField>
+
+<ParamField query="order" type="string" default="desc">
+  `asc` oder `desc`. Wirkt nur zusammen mit `sort`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Zeilen pro Aufruf (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  Erste Zeile (0–9.900). Gib `next_offset` der letzten Response mit, bis es `null` ist.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Ländercode, z. B. `us`, oder `all` für alle Länder zusammen. `uk` geht auch für `gb`. Welche Länder Daten haben, steht in [`GET /v1/index/meta`](/de/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Welche Messung du liest, als `YYYY-MM`. Ohne Angabe kommt die neueste Edition des Markts.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  KI-Engine der Messung. Welche es gibt, steht in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Jede Response hat außerdem die [gemeinsamen Felder](/de/core/index-api/overview#response), zum Beispiel `edition`, `cost_usd` und `summary`. Die Daten stehen in `results`.
+
+| Feld | Bedeutung |
+|---|---|
+| `shared_answers` | Antworten, die beide Marken nennen |
+| `rank`, `index_score`, `visibility_pct`, `sentiment` | Die eigenen Kennzahlen des Wettbewerbers; `null`, wenn es keine gibt |
+| `won`, `lost` | Direkte Vergleiche, in denen deine Marke vorne oder hinten lag |
+
+**Die Marken, Websites und Zahlen in der Beispiel-Response sind erfunden.** Listen zeigen nur ihren ersten Eintrag.
+
+<RequestExample>
+
+```bash cURL
+# YOUR_BRAND: durch Markenname oder Website ersetzen
+curl -G "https://gateway.finseo.ai/v1/index/competitors" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "brand=YOUR_BRAND" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/competitors",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "brand": "YOUR_BRAND",  # durch Markenname oder Website ersetzen
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/competitors?" + new URLSearchParams({
+  brand: "YOUR_BRAND",  // durch Markenname oder Website ersetzen
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Erfundene Zahlen
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "competitors",
+    "market": "us",
+    "brand": "example shoes",
+    "limit": 3,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "brand": "Example Shoes",
+  "total": 500,
+  "available": 100,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "rank": 20,
+      "brand": "Sample Sports",
+      "domain": "sample-sports.example",
+      "type": "brand",
+      "index_score": 40.0,
+      "visibility_pct": 4.0,
+      "sentiment": 65.0,
+      "shared_answers": 1000,
+      "won": 60,
+      "lost": 40
+    }
+  ]
+}
+```
+
+</ResponseExample>

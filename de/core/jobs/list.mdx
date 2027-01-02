@@ -1,0 +1,85 @@
+---
+title: "Jobs auflisten"
+api: GET https://gateway.finseo.ai/v1/jobs
+description: "Listet deine Jobs, neueste zuerst, ohne ihre Antworten."
+---
+
+Eine Antwort rufst du mit [`GET /v1/jobs/{id}`](/de/core/jobs/get) ab.
+
+<ParamField query="status" type="string">
+  `queued`, `running`, `done` oder `failed`.
+</ParamField>
+
+<ParamField query="tag" type="string">
+  Nur Jobs mit genau diesem Label.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="50">
+  Jobs pro Seite (1–100).
+</ParamField>
+
+<ParamField query="before" type="string">
+  Nur Jobs, die älter sind als diese Job-ID. Gib `next_before` der letzten Response mit.
+</ParamField>
+
+## Response
+
+Jeder Job hat dieselben Felder wie [jeder Job](/de/core/jobs/get#jeder-job) in `GET /v1/jobs/{id}`.
+
+## Blättern
+
+`next_before` enthält den Wert für die nächste Seite. Es ist `null`, wenn die Seite nicht voll war, es also keine weiteren Jobs gibt.
+
+<RequestExample>
+
+```bash cURL
+curl "https://gateway.finseo.ai/v1/jobs?status=done&tag=crm-research&limit=1" \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/jobs?status=done&tag=crm-research&limit=1",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const res = await fetch("https://gateway.finseo.ai/v1/jobs?status=done&tag=crm-research&limit=1", {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "jobs": [
+    {
+      "id": "44025",
+      "api": "chatgpt",
+      "prompt": "What is the best CRM for a small business?",
+      "lane": "live",
+      "market": "us",
+      "language": "en",
+      "status": "done",
+      "created_at": "2027-01-04T09:12:31.000Z",
+      "updated_at": "2027-01-04T09:14:02.000Z",
+      "cost_usd": 0.004,
+      "tag": "crm-research"
+    }
+  ],
+  "next_before": "44025"
+}
+```
+
+</ResponseExample>

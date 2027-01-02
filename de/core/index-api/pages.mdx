@@ -1,0 +1,174 @@
+---
+title: "Top-Seiten"
+api: GET https://gateway.finseo.ai/v1/index/pages
+description: "Listet die Seiten, die KI-Antworten am häufigsten verlinken: einer Website, in einer Kategorie oder im ganzen Index."
+---
+
+**Preis:** $0.05 pro Aufruf + $0.001 pro Zeile. Ein Aufruf ohne Treffer ist kostenlos.
+
+Sende `category`, `q` und `min_answers` nicht zusammen mit `domain`: Das liefert `400` mit Code `40001`, kostenlos. Die Seiten einer Website grenzt du mit `filters` ein.
+
+<ParamField query="domain" type="string">
+  Website, deren Seiten du willst, z. B. `your-website.com`.
+</ParamField>
+
+<ParamField query="category" type="string">
+  Kategorie-`id` aus `GET /v1/index/meta`, z. B. `Products: Sporting Goods`. Ohne `domain`.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Bis zu 8 Regeln, durch Kommas getrennt; alle müssen zutreffen, z. B. `answers>=100`. Siehe [Filter](/de/core/index-api/overview#filter-und-sortierung). Die Felder stehen in der Tabelle unten.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  Zahlenfeld für die Sortierung, siehe Tabelle unten. Ohne `domain` ist der Standard `rank`.
+</ParamField>
+
+<ParamField query="order" type="string">
+  `asc` oder `desc`. Standard: `asc` bei Sortierung nach `rank` oder `overall_rank`, sonst `desc`.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Ohne `domain`: Text, den Titel oder Adresse enthalten muss.
+</ParamField>
+
+<ParamField query="min_answers" type="integer">
+  Ohne `domain`: nur Seiten mit mindestens so vielen Antworten.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Zeilen pro Aufruf (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  Erste Zeile (0–9.900). Gib `next_offset` der letzten Response mit, bis es `null` ist.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Ländercode, z. B. `us`, oder `all` für alle Länder zusammen. `uk` geht auch für `gb`. Welche Länder Daten haben, steht in [`GET /v1/index/meta`](/de/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Welche Messung du liest, als `YYYY-MM`. Ohne Angabe kommt die neueste Edition des Markts.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  KI-Engine der Messung. Welche es gibt, steht in `GET /v1/index/meta`.
+</ParamField>
+
+## Felder für Filter und Sortierung
+
+| Aufruf | Zahlenfelder (Filter und Sortierung) | Textfelder (Filter) |
+|---|---|---|
+| mit `domain` | `answers`, `cited`, `found_in_search` | `url`, `title`, `page_type` |
+| ohne `domain` | `rank`, `answers` | `url`, `title`, `domain` |
+
+## Response
+
+Jede Response hat außerdem die [gemeinsamen Felder](/de/core/index-api/overview#response), zum Beispiel `edition`, `cost_usd` und `summary`. Die Daten stehen in `results`.
+
+| Feld | Bedeutung |
+|---|---|
+| `url`, `title` | Die Seite; `title` kann `null` sein |
+| `page_type` | Mit `domain`: Art der Seite, kann `null` sein |
+| `answers` | Antworten, die die Seite verlinken |
+| `cited`, `found_in_search` | Mit `domain`: Antworten, die sie zitieren, und Antworten, für die die Websuche sie fand |
+| `rank`, `domain` | Ohne `domain`: Platz unter allen Seiten und die Website |
+
+**Die Marken, Websites und Zahlen in der Beispiel-Response sind erfunden.** Listen zeigen nur ihren ersten Eintrag.
+
+<RequestExample>
+
+```bash cURL
+# your-website.com: durch eine Website ersetzen
+curl -G "https://gateway.finseo.ai/v1/index/pages" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "domain=your-website.com" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/pages",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "domain": "your-website.com",  # durch eine Website ersetzen
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/pages?" + new URLSearchParams({
+  domain: "your-website.com",  // durch eine Website ersetzen
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Erfundene Zahlen
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "pages",
+    "market": "us",
+    "domain": "forum.example",
+    "limit": 3,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "domain": "forum.example",
+  "total": 10000,
+  "available": 10000,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "url": "https://forum.example/running-shoes",
+      "title": null,
+      "page_type": "Discussion",
+      "answers": 10,
+      "cited": 9,
+      "found_in_search": 4
+    }
+  ]
+}
+```
+
+</ResponseExample>

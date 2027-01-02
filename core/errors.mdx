@@ -1,0 +1,55 @@
+---
+title: "Core errors"
+sidebarTitle: "Errors"
+icon: "triangle-exclamation"
+description: Error format, error codes and what to do about them, for Finseo Core and the Index API.
+---
+
+# Errors
+
+Every error has a message and a code:
+
+```json
+{
+  "error": "samples: 1-3",
+  "code": 40001
+}
+```
+
+Use `code` in your program. The wording of `error` can change.
+
+| Code | HTTP | Meaning | What to do |
+|---|---|---|---|
+| `40001` | 400 | A field is unknown or invalid, or two fields exclude each other. The message names the field. Nothing was charged. Also sent with HTTP `413` when the body is too large | Fix the field |
+| `40100` | 401 | The `Authorization` header is missing, or the key is unknown or belongs to the Finseo app | Use a key from [core.finseo.ai/api-keys](https://core.finseo.ai/api-keys) |
+| `40101` | 401 | The key was revoked or has expired | Create a new key |
+| `40200` | 402 | The balance does not cover the request | Top up your balance or turn on auto-reload |
+| `40201` | 402 | The account's daily spend limit is reached | Raise it, or wait until 00:00 UTC |
+| `40202` | 402 | The key's monthly limit is reached | Raise it or use another key |
+| `40203` | 402 | Index API: $100 has not been topped up in total yet | Top up; the credit works for every API |
+| `40300` | 403 | The key may not use this API or lane | Change the key's restrictions |
+| `40301` | 403 | The account is suspended | Contact support |
+| `40302` | 403 | The account is waiting for approval | Contact support if it takes long |
+| `40304` | 403 | Index API: not switched on for your account | Write to support@finseo.ai |
+| `40400` | 404 | No such job or route | Check the id and the path |
+| `40401` | 404 | Index API: the brand or website is not in this edition and market. Not charged | Try one of the similar names in the message |
+| `40900` | 409 | `samples` is above the account's duplicate limit | Lower `samples` or raise the limit |
+| `40901` | 409 | The `Idempotency-Key` was already used for a different request | Use a new key for every new request |
+| `42900` | 429 | Index API: the monthly row limit is reached | Contact us for more |
+| `42901` | 429 | More than 2,000 requests in one minute | Wait as long as `Retry-After` says |
+| `42902` | 429 | Too many unfinished jobs. Nothing was charged | Wait until some are finished |
+| `42903` | 429 | More than 10 Index calls at the same time. Nothing was charged | Wait as long as `Retry-After` says |
+| `42904` | 429 | Too many unknown keys from this address | Check the key and wait as long as `Retry-After` says |
+| `50000` | 500 | Something failed on our side | Try again |
+| `50200` | 502 | The answer cannot be read right now | Try again |
+| `50300` | 503 | This API or function is not available yet | Use another API |
+| `50301` | 503 | No capacity for this API and market right now. Nothing was charged | Try again in a few minutes |
+
+## Repeat a request
+
+- `GET` requests can be repeated at any time. While you poll, treat `429` and `5xx` as "ask again later"
+- Repeat `POST /v1/jobs` with the same [`Idempotency-Key`](/core/jobs/create#retry-safely), so nothing is charged twice
+
+## Failed jobs
+
+A job that cannot be answered is not a request error. `GET /v1/jobs/{id}` returns `200` with `status: "failed"`, `error` and an [`error_code`](/core/jobs/get#failed-jobs). The charge is refunded.

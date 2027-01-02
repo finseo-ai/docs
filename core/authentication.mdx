@@ -1,0 +1,46 @@
+---
+title: "Finseo Core API keys"
+sidebarTitle: "Authentication"
+icon: "key"
+description: Create a key for Finseo Core, restrict it and send it with every request.
+---
+
+# Authentication
+
+Every request needs a key from [core.finseo.ai](https://core.finseo.ai) in the `Authorization` header:
+
+```bash
+curl "https://gateway.finseo.ai/v1/jobs?limit=1" \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+<Card title="Get a Core key" icon="key" href="https://core.finseo.ai/api-keys" horizontal>
+  Core and the Index API use keys from core.finseo.ai. Keys of the Finseo app (`sk_live_...`) do not work here.
+</Card>
+
+Core keys start with `fsk_live_`. They do not work in the Finseo API.
+
+## Create a key
+
+1. Open [core.finseo.ai/api-keys](https://core.finseo.ai/api-keys)
+2. Create a key and give it a name
+3. Copy it immediately. It is shown only once
+
+A new key may call every available API in every lane, without a limit or an expiry date.
+
+## Restrict a key
+
+Edit a key to set:
+
+| Restriction | When it applies |
+|---|---|
+| APIs | `403` with code `40300` for other APIs. The Index API is its own entry |
+| Lanes | `403` with code `40300` for other lanes |
+| Monthly limit in USD | `402` with code `40202` once the calendar month (UTC) has used it up |
+| Expiry date | `401` with code `40101` afterwards |
+
+A revoked key stops working within 30 seconds.
+
+<Warning>
+  Keep keys on your server. Never put them into browser code, mobile apps or public repositories.
+</Warning>

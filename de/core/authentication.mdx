@@ -1,0 +1,46 @@
+---
+title: "API-Keys für Finseo Core"
+sidebarTitle: "Authentifizierung"
+icon: "key"
+description: Erstelle einen Key für Finseo Core, schränke ihn ein und sende ihn mit jedem Request.
+---
+
+# Authentifizierung
+
+Jeder Request braucht einen Key von [core.finseo.ai](https://core.finseo.ai) im `Authorization`-Header:
+
+```bash
+curl "https://gateway.finseo.ai/v1/jobs?limit=1" \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+<Card title="Core-Key holen" icon="key" href="https://core.finseo.ai/api-keys" horizontal>
+  Core und die Index API nutzen Keys von core.finseo.ai. Keys der Finseo-App (`sk_live_...`) funktionieren hier nicht.
+</Card>
+
+Core-Keys beginnen mit `fsk_live_`. In der Finseo API funktionieren sie nicht.
+
+## Key erstellen
+
+1. Öffne [core.finseo.ai/api-keys](https://core.finseo.ai/api-keys)
+2. Erstelle einen Key und gib ihm einen Namen
+3. Kopiere ihn sofort. Er wird nur einmal angezeigt
+
+Ein neuer Key darf jede verfügbare API in jeder Lane aufrufen, ohne Limit und ohne Ablaufdatum.
+
+## Key einschränken
+
+Bearbeite einen Key, um Folgendes festzulegen:
+
+| Einschränkung | Wirkung |
+|---|---|
+| APIs | `403` mit Code `40300` bei anderen APIs. Die Index API ist ein eigener Eintrag |
+| Lanes | `403` mit Code `40300` bei anderen Lanes |
+| Monatslimit in USD | `402` mit Code `40202`, sobald es im Kalendermonat (UTC) aufgebraucht ist |
+| Ablaufdatum | Danach `401` mit Code `40101` |
+
+Ein widerrufener Key funktioniert nach spätestens 30 Sekunden nicht mehr.
+
+<Warning>
+  Bewahre Keys auf deinem Server auf. Schreibe sie nie in Browser-Code, mobile Apps oder öffentliche Repositories.
+</Warning>

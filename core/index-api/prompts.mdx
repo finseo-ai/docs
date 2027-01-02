@@ -1,0 +1,169 @@
+---
+title: "Prompts"
+api: GET https://gateway.finseo.ai/v1/index/prompts
+description: "Lists the questions of the Index, with ChatGPT's search queries and the brands and websites in the answer. Full answer texts are not included."
+---
+
+**Price:** $0.05 per call + $0.002 per row. A call that finds nothing is free.
+
+At least one of `brand`, `domain`, `category` or `q` is required. The response has no `total`; page with `next_offset`.
+
+<ParamField query="brand" type="string">
+  Questions whose answer names this brand.
+</ParamField>
+
+<ParamField query="domain" type="string">
+  Questions whose answer cites this website.
+</ParamField>
+
+<ParamField query="category" type="string">
+  Category `id` from `GET /v1/index/meta`, e.g. `Products: Sporting Goods`.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Text the question must contain (3–100 characters).
+</ParamField>
+
+<ParamField query="intent" type="string">
+  What the question is about: `best`, `price`, `trust`, `howto`, `problem`, `compare`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Rows per call (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  First row (0–9,900). Pass `next_offset` of the last response until it is `null`.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Country code, e.g. `us`, or `all` for every country together. `uk` also works for `gb`. The countries with data are listed by [`GET /v1/index/meta`](/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Measurement to read, as `YYYY-MM`. Without it you get the newest edition of the market.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  AI engine of the measurement. The available ones are in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Every response also has the [common fields](/core/index-api/overview#response), such as `edition`, `cost_usd` and `summary`. The data is in `results`.
+
+| Field | Meaning |
+|---|---|
+| `position` | Only with `brand`: the brand's place in the answer, 1 is named first |
+| `prompt`, `market`, `language`, `category`, `intent`, `asked_on` | The question and when it was asked |
+| `search_queries` | What ChatGPT searched for |
+| `brands`, `sources` | Up to 20 brands and 20 cited websites |
+
+**The brands, websites and figures in the example response are invented.** Lists show only their first entry.
+
+<RequestExample>
+
+```bash cURL
+# YOUR_BRAND: replace with a brand name or website
+curl -G "https://gateway.finseo.ai/v1/index/prompts" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "brand=YOUR_BRAND" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=2"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/prompts",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "brand": "YOUR_BRAND",  # replace with a brand name or website
+        "market": "us",
+        "limit": 2,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/prompts?" + new URLSearchParams({
+  brand: "YOUR_BRAND",  // replace with a brand name or website
+  market: "us",
+  limit: "2",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Invented figures
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.054,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "prompts",
+    "market": "us",
+    "brand": "example shoes",
+    "limit": 2,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "brand": "Example Shoes",
+  "domain": null,
+  "category": null,
+  "limit": 2,
+  "offset": 0,
+  "next_offset": 2,
+  "rows": 2,
+  "results": [
+    {
+      "position": 1,
+      "category": "Products: Sporting Goods",
+      "prompt": "Which running shoes are good for beginners?",
+      "market": "us",
+      "language": "en",
+      "intent": "best",
+      "asked_on": "2026-12-22",
+      "search_queries": [
+        "best running shoes beginners"
+      ],
+      "brands": [
+        "Example Shoes",
+        "Sample Sports",
+        "Demo Running"
+      ],
+      "sources": [
+        "forum.example"
+      ]
+    }
+  ]
+}
+```
+
+</ResponseExample>

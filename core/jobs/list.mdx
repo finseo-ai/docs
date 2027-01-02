@@ -1,0 +1,85 @@
+---
+title: "List jobs"
+api: GET https://gateway.finseo.ai/v1/jobs
+description: "Lists your jobs, newest first, without their answers."
+---
+
+Fetch an answer with [`GET /v1/jobs/{id}`](/core/jobs/get).
+
+<ParamField query="status" type="string">
+  `queued`, `running`, `done` or `failed`.
+</ParamField>
+
+<ParamField query="tag" type="string">
+  Only jobs with exactly this label.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="50">
+  Jobs per page (1–100).
+</ParamField>
+
+<ParamField query="before" type="string">
+  Only jobs older than this job id. Pass `next_before` of the last response.
+</ParamField>
+
+## Response
+
+Each job has the same fields as [every job](/core/jobs/get#every-job) in `GET /v1/jobs/{id}`.
+
+## Paging
+
+`next_before` holds the value for the next page. It is `null` when the page was not full, so there are no more jobs.
+
+<RequestExample>
+
+```bash cURL
+curl "https://gateway.finseo.ai/v1/jobs?status=done&tag=crm-research&limit=1" \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/jobs?status=done&tag=crm-research&limit=1",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const res = await fetch("https://gateway.finseo.ai/v1/jobs?status=done&tag=crm-research&limit=1", {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "jobs": [
+    {
+      "id": "44025",
+      "api": "chatgpt",
+      "prompt": "What is the best CRM for a small business?",
+      "lane": "live",
+      "market": "us",
+      "language": "en",
+      "status": "done",
+      "created_at": "2027-01-04T09:12:31.000Z",
+      "updated_at": "2027-01-04T09:14:02.000Z",
+      "cost_usd": 0.004,
+      "tag": "crm-research"
+    }
+  ],
+  "next_before": "44025"
+}
+```
+
+</ResponseExample>
