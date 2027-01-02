@@ -1,0 +1,185 @@
+---
+title: "Top websites"
+api: GET https://gateway.finseo.ai/v1/index/sources
+description: "Lists the websites AI answers cite: behind one brand, in one category or in the whole Index."
+---
+
+**Price:** $0.05 per call + $0.001 per row. A call that finds nothing is free.
+
+Do not send `category`, `q`, `min_answers` or `lists` together with `brand`; `own` needs `brand`. Other combinations return `400` with code `40001`, free of charge. To narrow down a brand's sources, use `filters` or `site_type`.
+
+<ParamField query="brand" type="string">
+  Brand name or website. With it you get the sources of the answers that name this brand.
+</ParamField>
+
+<ParamField query="category" type="string">
+  Category `id` from `GET /v1/index/meta`, e.g. `Products: Sporting Goods`. Without `brand`.
+</ParamField>
+
+<ParamField query="site_type" type="string">
+  Kind of website: `social`, `marketplace`, `review`, `news`, `blog`, `reference`, `government`, `association`, `brand`, `other`. Not together with `category`.
+</ParamField>
+
+<ParamField query="own" type="string">
+  Only with `brand`: `true` returns only the brand's own websites, `false` only other websites.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Up to 8 rules separated by commas; all of them have to hold, e.g. `answers>=100`. See [filters](/core/index-api/overview#filters-and-sorting). The fields are in the table below.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  Number field to sort by, see the table below. Without `brand` the default is `rank`.
+</ParamField>
+
+<ParamField query="order" type="string">
+  `asc` or `desc`. Default: `asc` when sorted by `rank` or `overall_rank`, otherwise `desc`.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Without `brand`: text the website must contain.
+</ParamField>
+
+<ParamField query="min_answers" type="integer">
+  Without `brand`: only websites with at least this many answers.
+</ParamField>
+
+<ParamField query="lists" type="integer" default="5">
+  Entries per short list inside each row (0–10). `0` leaves the lists out. Only without `brand` and `category`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Rows per call (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  First row (0–9,900). Pass `next_offset` of the last response until it is `null`.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Country code, e.g. `us`, or `all` for every country together. `uk` also works for `gb`. The countries with data are listed by [`GET /v1/index/meta`](/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Measurement to read, as `YYYY-MM`. Without it you get the newest edition of the market.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  AI engine of the measurement. The available ones are in `GET /v1/index/meta`.
+</ParamField>
+
+## Filter and sort fields
+
+| Call | Number fields (filter and sort) | Text fields (filter) |
+|---|---|---|
+| with `brand` | `cited`, `answers` | `domain`, `site_type` |
+| without `brand` | `rank`, `cited`, `answers`, `answers_pct`, `found_in_search`, `links`, `pages` | `domain`, `site_type` |
+
+## Response
+
+Every response also has the [common fields](/core/index-api/overview#response), such as `edition`, `cost_usd` and `summary`. The data is in `results`.
+
+| Field | Meaning |
+|---|---|
+| `domain`, `site_type` | The website and its kind |
+| `own` | With `brand`: the website belongs to the brand |
+| `cited` | Answers that cite it |
+| `answers` | Answers that link it |
+| `rank`, `answers_pct`, `links`, `pages`, … | Without `brand`: the same row as in [Rankings](/core/index-api/rankings) with `type=domains` |
+
+**The brands, websites and figures in the example response are invented.** Lists show only their first entry.
+
+<RequestExample>
+
+```bash cURL
+# YOUR_BRAND: replace with a brand name or website
+curl -G "https://gateway.finseo.ai/v1/index/sources" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "brand=YOUR_BRAND" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/sources",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "brand": "YOUR_BRAND",  # replace with a brand name or website
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/sources?" + new URLSearchParams({
+  brand: "YOUR_BRAND",  // replace with a brand name or website
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Invented figures
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "sources",
+    "market": "us",
+    "brand": "example shoes",
+    "limit": 3,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "brand": "Example Shoes",
+  "total": 1000,
+  "available": 1000,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "domain": "example-shoes.example",
+      "site_type": "brand",
+      "own": true,
+      "answers": 2100,
+      "cited": 2000
+    }
+  ]
+}
+```
+
+</ResponseExample>

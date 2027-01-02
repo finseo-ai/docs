@@ -1,0 +1,159 @@
+---
+title: "Products"
+api: GET https://gateway.finseo.ai/v1/index/products
+description: "Lists the products of a brand that AI answers name, with rating, price range and use cases."
+---
+
+**Price:** $0.05 per call + $0.001 per row. A call that finds nothing is free.
+
+Prices need one country: with `market=all`, `price_min`, `price_max` and `currency` are `null`, and you cannot filter or sort by price.
+
+<ParamField query="brand" type="string" required>
+  Brand name or website, e.g. `Your Brand` or `your-website.com`.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Up to 8 rules separated by commas; all of them have to hold, e.g. `answers>=100`. See [filters](/core/index-api/overview#filters-and-sorting). Numbers: `answers`, `rating`, `price_min`, `price_max`. Texts: `product`, `category`.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  One of `answers`, `rating`, `price_min`, `price_max`. Without it the list keeps its own order.
+</ParamField>
+
+<ParamField query="order" type="string" default="desc">
+  `asc` or `desc`. Only has an effect together with `sort`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Rows per call (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  First row (0–9,900). Pass `next_offset` of the last response until it is `null`.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Country code, e.g. `us`, or `all` for every country together. `uk` also works for `gb`. The countries with data are listed by [`GET /v1/index/meta`](/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Measurement to read, as `YYYY-MM`. Without it you get the newest edition of the market.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  AI engine of the measurement. The available ones are in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Every response also has the [common fields](/core/index-api/overview#response), such as `edition`, `cost_usd` and `summary`. The data is in `results`.
+
+| Field | Meaning |
+|---|---|
+| `product`, `category` | Product and product category |
+| `answers` | Answers that name it |
+| `rating` | Product rating, can be `null` |
+| `price_min`, `price_max`, `currency` | Price range in the country's currency |
+| `use_cases` | What it is recommended for |
+
+**The brands, websites and figures in the example response are invented.** Lists show only their first entry.
+
+<RequestExample>
+
+```bash cURL
+# YOUR_BRAND: replace with a brand name or website
+curl -G "https://gateway.finseo.ai/v1/index/products" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "brand=YOUR_BRAND" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/products",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "brand": "YOUR_BRAND",  # replace with a brand name or website
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/products?" + new URLSearchParams({
+  brand: "YOUR_BRAND",  // replace with a brand name or website
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Invented figures
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "products",
+    "market": "us",
+    "brand": "example shoes",
+    "limit": 3,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "brand": "Example Shoes",
+  "total": 200,
+  "available": 100,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "product": "Example Runner 1",
+      "category": "running_shoe",
+      "answers": 100,
+      "rating": 4.5,
+      "price_min": 80,
+      "price_max": 100,
+      "currency": "USD",
+      "use_cases": [
+        "beginners"
+      ]
+    }
+  ]
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,125 @@
+---
+title: "Editionen, Kategorien und Regeln"
+api: GET https://gateway.finseo.ai/v1/index/meta
+description: "Listet die Editionen mit ihren Ländern und Kategorien sowie Preise, Limits und Filterfelder. Kostenlos."
+---
+
+Fang hier an. Die anderen Endpoints nehmen `market`, `edition`, `engine` und `category` genau so, wie sie in dieser Response stehen. Der Aufruf nimmt keine Felder, kostet nichts und funktioniert schon vor der ersten Aufladung. Die Index API muss für deinen Account freigeschaltet sein.
+
+## Response
+
+| Feld | Bedeutung |
+|---|---|
+| `editions` | Ein Eintrag pro Edition, Markt und Engine: Messzeitraum, Zahl der `answers`, `brands` und `domains` und die `categories` mit ihrer `id`. `complete` sagt, ob alle erfassten Antworten ausgewertet sind |
+| `prices` | Preis pro Aufruf und pro Zeile für jeden Endpoint |
+| `limits` | Zeilen pro Aufruf und Monat und die erste Aufladung |
+| `figures` | Was die Felder bedeuten, auf Englisch |
+| `filters` | Operatoren und die Filterfelder jeder Liste |
+| `licence` | Nutzungsbedingungen in Kurzform |
+
+Das Beispiel ist gekürzt, und seine Zahlen sind erfunden.
+
+<RequestExample>
+
+```bash cURL
+curl "https://gateway.finseo.ai/v1/index/meta" \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/meta",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const res = await fetch("https://gateway.finseo.ai/v1/index/meta", {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "editions": [
+    {
+      "edition": "2026-12",
+      "market": "us",
+      "engine": "chatgpt",
+      "answers": 100000,
+      "brands": 5000,
+      "domains": 20000,
+      "categories": [
+        {
+          "id": "Products: Sporting Goods",
+          "answers": 10000
+        }
+      ],
+      "complete": true,
+      "measured_from": "2026-12-07",
+      "measured_to": "2026-12-23"
+    }
+  ],
+  "prices": [
+    {
+      "endpoint": "brand",
+      "usd_per_call": 0.05,
+      "usd_per_row": 0
+    },
+    {
+      "endpoint": "rankings",
+      "usd_per_call": 0.05,
+      "usd_per_row": 0.001
+    }
+  ],
+  "limits": {
+    "rows_per_call": 100,
+    "rows_per_month": 50000,
+    "first_topup_usd": 100
+  },
+  "figures": {
+    "rank": "Place by index_score, 1 is best."
+  },
+  "filters": {
+    "operators": [
+      "=",
+      "!=",
+      ">",
+      ">=",
+      "<",
+      "<=",
+      "~"
+    ],
+    "up_to": 8,
+    "example": "filters=sentiment>=60,answers>=100",
+    "fields": {
+      "queries": {
+        "numbers": [
+          "queries",
+          "share_pct",
+          "added_by_ai_pct"
+        ],
+        "texts": [
+          "text",
+          "kind"
+        ]
+      }
+    }
+  },
+  "licence": "Use inside your own product or reports is allowed. …",
+  "cost_usd": 0
+}
+```
+
+</ResponseExample>

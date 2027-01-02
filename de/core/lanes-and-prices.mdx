@@ -1,0 +1,37 @@
+---
+title: "Lanes und Preise"
+icon: "gauge"
+description: Eine Lane bestimmt, wie schnell ein Prompt beantwortet wird und was er kostet.
+---
+
+Du wählst für jeden Request eine Lane. Sie ändert Wartezeit und Preis, nicht die Antwort.
+
+| Lane | Typische Wartezeit | Wofür |
+|---|---|---|
+| `live` | 1–4 Minuten | Jemand wartet auf die Antwort |
+| `priority` | 5–15 Minuten | Antworten, die du bald brauchst |
+| `standard` (Standard) | Innerhalb von 24 Stunden, je nach Kapazität | Große Mengen |
+
+Das sind typische Zeiten, keine Garantien. Ein `live`-Job ohne Antwort endet nach 20 Minuten als `failed` und wird erstattet.
+
+## Preis pro Job
+
+| API | Live | Priority | Standard |
+|---|---|---|---|
+| ChatGPT (`chatgpt`) | $0.0040 | $0.0024 | $0.0012 |
+| Gemini (`gemini`) | $0.0040 | $0.0024 | $0.0012 |
+| Google AI Mode (`ai_mode`) | $0.0040 | $0.0024 | $0.0012 |
+| Google AI Overview (`ai_overview`) | $0.0060 | $0.0036 | $0.0018 |
+
+Ein Job ist ein Prompt, der einmal gestellt wird. Mit `samples: 3` zahlst du drei Jobs. Die aktuellen Preise zeigt die Konsole unter **Pricing**.
+
+Die [Index API](/de/core/index-api/overview#preise) hat eigene Preise pro Aufruf.
+
+## Wann du zahlst
+
+- Jobs werden beim Absenden berechnet. Ein Request wird ganz angenommen oder ohne Kosten abgelehnt
+- Ein Job mit `failed` wird voll erstattet
+- Zeigt Google kein AI Overview, endet der Job als `done` mit `ai_overview_shown: false` und den Suchergebnissen als Citations. Ein Drittel des Preises kommt zurück
+- `cost_usd` eines Jobs ist der Betrag nach Erstattungen
+
+Jeder Request erzeugt neue Jobs, auch für einen Prompt, den du schon gesendet hast. Um einen Request sicher zu wiederholen, sende einen [`Idempotency-Key`](/de/core/jobs/create#sicher-wiederholen).

@@ -1,0 +1,86 @@
+---
+title: "Webhooks"
+icon: "webhook"
+description: Erhalte pro fertigem Job eine signierte Nachricht, statt ständig abzufragen.
+---
+
+Hinterlege eine Webhook-URL, und Finseo Core sendet für jeden Job, der als `done` oder `failed` endet, einen `POST`.
+
+## Einrichten
+
+1. Öffne **Settings** auf [core.finseo.ai](https://core.finseo.ai). Nur Owner des Accounts können den Webhook ändern
+2. Trag eine öffentliche `https://`-Adresse ein
+3. Kopiere das Webhook-Secret. Es beginnt mit `whsec_`
+
+Nachrichten kommen für Jobs, die du nach dem Hinterlegen der URL sendest.
+
+## Nachricht
+
+```json
+{
+  "event": "job.finished",
+  "id": "44025",
+  "status": "done",
+  "api": "chatgpt",
+  "tag": "crm-research",
+  "finished_at": "2027-01-04T09:14:02.000Z"
+}
+```
+
+`tag` ist dein eigenes Label aus `POST /v1/jobs` oder `null`. Ein fehlgeschlagener Job hat zusätzlich `error` und `error_code`, wie in [`GET /v1/jobs/{id}`](/de/core/jobs/get). Die Antwort steht nicht in der Nachricht: Ruf sie mit `GET /v1/jobs/{id}` ab.
+
+## Antworten
+
+Antworte innerhalb von 10 Sekunden mit einem `2xx`-Status. Weiterleitungen folgen wir nicht.
+
+Klappt das nicht, versuchen wir es nach 1, 5 und 30 Minuten und dann nach 2 und 12 Stunden erneut. Danach hören wir auf, und das Ergebnis bleibt über die API abrufbar.
+
+Eine Nachricht kann zweimal ankommen. Du erkennst sie an der `id`.
+
+## Signatur prüfen
+
+Jede Nachricht trägt diesen Header:
+
+```
+X-Finseo-Signature: t=1799054042,v1=<hex>
+```
+
+`v1` ist der HMAC-SHA256 von `<t>.<Roh-Body>` mit deinem Webhook-Secret. Nimm den Roh-Body, bevor du das JSON parst.
+
+Lehne außerdem Nachrichten ab, deren `t` (Unix-Zeit in Sekunden) um mehr als 5 Minuten abweicht, damit niemand eine abgefangene Nachricht erneut senden kann. Jeder neue Versuch wird mit neuem `t` signiert.
+
+Beide Funktionen prüfen Signatur und Alter. Sie liefern `false`, wenn der Header fehlt oder fehlerhaft ist.
+
+<CodeGroup>
+
+```python Python
+import hashlib
+import hmac
+import re
+import time
+
+def is_from_finseo(secret: str, header: str | None, raw_body: bytes) -> bool:
+    match = re.fullmatch(r"t=([0-9]{1,12}),v1=([0-9a-f]{64})", header or "")
+    if not match:
+        return False
+    t, v1 = match.groups()
+    if abs(time.time() - int(t)) > 300:  # 5 minutes
+        return False
+    expected = hmac.new(secret.encode(), t.encode() + b"." + raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, v1)
+```
+
+```javascript Node.js
+import crypto from "node:crypto";
+
+export function isFromFinseo(secret, header, rawBody) {
+  const match = /^t=([0-9]{1,12}),v1=([0-9a-f]{64})$/.exec(header ?? "");
+  if (!match) return false;
+  const [, t, v1] = match;
+  if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false; // 5 minutes
+  const expected = crypto.createHmac("sha256", secret).update(`${t}.`).update(rawBody).digest();
+  return crypto.timingSafeEqual(expected, Buffer.from(v1, "hex"));
+}
+```
+
+</CodeGroup>

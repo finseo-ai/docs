@@ -1,0 +1,185 @@
+---
+title: "Top-Websites"
+api: GET https://gateway.finseo.ai/v1/index/sources
+description: "Listet die Websites, die KI-Antworten zitieren: hinter einer Marke, in einer Kategorie oder im ganzen Index."
+---
+
+**Preis:** $0.05 pro Aufruf + $0.001 pro Zeile. Ein Aufruf ohne Treffer ist kostenlos.
+
+Sende `category`, `q`, `min_answers` und `lists` nicht zusammen mit `brand`; `own` braucht `brand`. Andere Kombinationen liefern `400` mit Code `40001`, kostenlos. Die Quellen einer Marke grenzt du mit `filters` oder `site_type` ein.
+
+<ParamField query="brand" type="string">
+  Markenname oder Website. Damit bekommst du die Quellen der Antworten, die diese Marke nennen.
+</ParamField>
+
+<ParamField query="category" type="string">
+  Kategorie-`id` aus `GET /v1/index/meta`, z. B. `Products: Sporting Goods`. Ohne `brand`.
+</ParamField>
+
+<ParamField query="site_type" type="string">
+  Art der Website: `social`, `marketplace`, `review`, `news`, `blog`, `reference`, `government`, `association`, `brand`, `other`. Nicht zusammen mit `category`.
+</ParamField>
+
+<ParamField query="own" type="string">
+  Nur mit `brand`: `true` liefert nur die eigenen Websites der Marke, `false` nur fremde.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Bis zu 8 Regeln, durch Kommas getrennt; alle müssen zutreffen, z. B. `answers>=100`. Siehe [Filter](/de/core/index-api/overview#filter-und-sortierung). Die Felder stehen in der Tabelle unten.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  Zahlenfeld für die Sortierung, siehe Tabelle unten. Ohne `brand` ist der Standard `rank`.
+</ParamField>
+
+<ParamField query="order" type="string">
+  `asc` oder `desc`. Standard: `asc` bei Sortierung nach `rank` oder `overall_rank`, sonst `desc`.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Ohne `brand`: Text, den die Website enthalten muss.
+</ParamField>
+
+<ParamField query="min_answers" type="integer">
+  Ohne `brand`: nur Websites mit mindestens so vielen Antworten.
+</ParamField>
+
+<ParamField query="lists" type="integer" default="5">
+  Einträge pro Kurzliste in jeder Zeile (0–10). `0` lässt die Listen weg. Nur ohne `brand` und `category`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Zeilen pro Aufruf (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  Erste Zeile (0–9.900). Gib `next_offset` der letzten Response mit, bis es `null` ist.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Ländercode, z. B. `us`, oder `all` für alle Länder zusammen. `uk` geht auch für `gb`. Welche Länder Daten haben, steht in [`GET /v1/index/meta`](/de/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Welche Messung du liest, als `YYYY-MM`. Ohne Angabe kommt die neueste Edition des Markts.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  KI-Engine der Messung. Welche es gibt, steht in `GET /v1/index/meta`.
+</ParamField>
+
+## Felder für Filter und Sortierung
+
+| Aufruf | Zahlenfelder (Filter und Sortierung) | Textfelder (Filter) |
+|---|---|---|
+| mit `brand` | `cited`, `answers` | `domain`, `site_type` |
+| ohne `brand` | `rank`, `cited`, `answers`, `answers_pct`, `found_in_search`, `links`, `pages` | `domain`, `site_type` |
+
+## Response
+
+Jede Response hat außerdem die [gemeinsamen Felder](/de/core/index-api/overview#response), zum Beispiel `edition`, `cost_usd` und `summary`. Die Daten stehen in `results`.
+
+| Feld | Bedeutung |
+|---|---|
+| `domain`, `site_type` | Die Website und ihre Art |
+| `own` | Mit `brand`: Die Website gehört der Marke |
+| `cited` | Antworten, die sie zitieren |
+| `answers` | Antworten, die sie verlinken |
+| `rank`, `answers_pct`, `links`, `pages`, … | Ohne `brand`: dieselbe Zeile wie in [Rankings](/de/core/index-api/rankings) mit `type=domains` |
+
+**Die Marken, Websites und Zahlen in der Beispiel-Response sind erfunden.** Listen zeigen nur ihren ersten Eintrag.
+
+<RequestExample>
+
+```bash cURL
+# YOUR_BRAND: durch Markenname oder Website ersetzen
+curl -G "https://gateway.finseo.ai/v1/index/sources" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "brand=YOUR_BRAND" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/sources",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "brand": "YOUR_BRAND",  # durch Markenname oder Website ersetzen
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/sources?" + new URLSearchParams({
+  brand: "YOUR_BRAND",  // durch Markenname oder Website ersetzen
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Erfundene Zahlen
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "sources",
+    "market": "us",
+    "brand": "example shoes",
+    "limit": 3,
+    "offset": 0
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "brand": "Example Shoes",
+  "total": 1000,
+  "available": 1000,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "domain": "example-shoes.example",
+      "site_type": "brand",
+      "own": true,
+      "answers": 2100,
+      "cited": 2000
+    }
+  ]
+}
+```
+
+</ResponseExample>

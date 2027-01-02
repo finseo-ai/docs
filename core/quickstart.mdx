@@ -1,0 +1,169 @@
+---
+title: "Finseo Core: AI answers as data"
+sidebarTitle: "Quickstart"
+icon: "rocket"
+description: Send prompts to ChatGPT, Gemini, Google AI Overview and Google AI Mode through one API and get the answers with their sources.
+---
+
+# Quickstart
+
+Finseo Core asks AI engines your prompts from a market you choose. You get the full answer and every cited source as JSON.
+
+Finseo Core is separate from the [Finseo API](/): it has its own console, its own keys and a prepaid balance.
+
+<Card title="Get a Core key" icon="key" href="https://core.finseo.ai/api-keys" horizontal>
+  Core and the Index API use keys from core.finseo.ai. Keys of the Finseo app (`sk_live_...`) do not work here.
+</Card>
+
+<Steps>
+  <Step title="Sign in">
+    Sign in at [core.finseo.ai](https://core.finseo.ai). A new account needs a business email address, and our team approves it before you can create keys and top up.
+  </Step>
+  <Step title="Create a key">
+    Open [API keys](https://core.finseo.ai/api-keys) and create a key. It is shown only once. Keys of the Finseo app (`sk_live_...`) do not work here.
+  </Step>
+  <Step title="Top up balance">
+    Open **Billing** and click **Top up balance**. The minimum is $10, and only account owners can pay. Each job has a [fixed price](/core/lanes-and-prices).
+  </Step>
+  <Step title="Submit prompts">
+    Send `POST /v1/jobs`. Every prompt becomes a job with its own `id`.
+  </Step>
+  <Step title="Fetch the answers">
+    Ask `GET /v1/jobs/{id}` until `status` is `done` or `failed`. Or use a [webhook](/core/webhooks).
+  </Step>
+</Steps>
+
+## Try it in the console
+
+The [Playground](https://core.finseo.ai/playground) sends the same request from your browser. It shows the estimated price first, then the answer with its sources, and the request as cURL, Python or Node.js code. Its jobs cost the same as jobs from the API.
+
+## Base URL
+
+```
+https://gateway.finseo.ai
+```
+
+## Submit a prompt
+
+```bash
+export FINSEO_API_KEY="<your key from core.finseo.ai>"
+
+curl https://gateway.finseo.ai/v1/jobs \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{"prompts": ["What is the best CRM for a small business?"], "api": "chatgpt", "lane": "live", "market": "us"}'
+```
+
+The response lists the jobs and what they cost:
+
+```json
+{
+  "jobs": [
+    {
+      "id": "44025",
+      "api": "chatgpt",
+      "prompt": "What is the best CRM for a small business?",
+      "lane": "live",
+      "market": "us",
+      "language": "en",
+      "status": "queued",
+      "created_at": "2027-01-04T09:12:31.000Z",
+      "updated_at": "2027-01-04T09:12:31.000Z",
+      "cost_usd": 0.004
+    }
+  ],
+  "cost_usd": 0.004,
+  "balance_usd": 48.996
+}
+```
+
+## Fetch the answer
+
+```bash
+curl https://gateway.finseo.ai/v1/jobs/JOB_ID \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+## Complete example
+
+Submit, wait, print the answer with its sources. The Node.js samples in these docs are ES modules: save them as `.mjs` and use Node.js 20 or newer.
+
+<CodeGroup>
+
+```python Python
+import os
+import time
+import uuid
+import requests
+
+API = "https://gateway.finseo.ai"
+headers = {"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"}
+
+r = requests.post(
+    f"{API}/v1/jobs",
+    headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
+    json={"prompts": ["What is the best CRM for a small business?"], "api": "chatgpt", "lane": "live", "market": "us"},
+)
+r.raise_for_status()
+
+for job_id in [job["id"] for job in r.json()["jobs"]]:
+    while True:
+        r = requests.get(f"{API}/v1/jobs/{job_id}", headers=headers)
+        if r.status_code != 429 and r.status_code < 500:
+            r.raise_for_status()
+            job = r.json()
+            if job["status"] in ("done", "failed"):
+                break
+        time.sleep(10)
+    print(job.get("answer_markdown") or job.get("error"))
+    for c in job.get("citations", []):
+        print(c["position"], c["domain"], c["url"])
+```
+
+```javascript Node.js
+const API = "https://gateway.finseo.ai";
+const headers = {
+  Authorization: `Bearer ${process.env.FINSEO_API_KEY}`,
+  "Content-Type": "application/json",
+};
+
+const res = await fetch(`${API}/v1/jobs`, {
+  method: "POST",
+  headers: { ...headers, "Idempotency-Key": crypto.randomUUID() },
+  body: JSON.stringify({
+    prompts: ["What is the best CRM for a small business?"],
+    api: "chatgpt",
+    lane: "live",
+    market: "us",
+  }),
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+const { jobs } = await res.json();
+
+for (const { id } of jobs) {
+  let job;
+  do {
+    await new Promise((r) => setTimeout(r, 10_000));
+    const r = await fetch(`${API}/v1/jobs/${id}`, { headers });
+    if (r.status === 429 || r.status >= 500) continue;
+    if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+    job = await r.json();
+  } while (!job || job.status === "queued" || job.status === "running");
+  console.log(job.answer_markdown ?? job.error);
+  for (const c of job.citations ?? []) console.log(c.position, c.domain, c.url);
+}
+```
+
+</CodeGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Submit prompts" icon="paper-plane" href="/core/jobs/create">All fields of `POST /v1/jobs`</Card>
+  <Card title="Lanes and prices" icon="gauge" href="/core/lanes-and-prices">How fast, and what it costs</Card>
+  <Card title="Webhooks" icon="webhook" href="/core/webhooks">Get a message when a job is finished</Card>
+  <Card title="Index API" icon="chart-line" href="/core/index-api/overview">Ready-made figures on brands and websites</Card>
+</CardGroup>
+
+Building a client? Download the [OpenAPI 3.1 file](/core-openapi.json) for Core and the Index API.

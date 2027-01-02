@@ -1,0 +1,181 @@
+---
+title: "Prompts senden"
+api: POST https://gateway.finseo.ai/v1/jobs
+description: "Sendet bis zu 100 Prompts an eine KI-Engine. Jeder Prompt wird ein Job."
+---
+
+Jobs werden beim Absenden berechnet, zum [Preis](/de/core/lanes-and-prices) ihrer API und Lane. Fehlgeschlagene Jobs werden erstattet. Abbrechen kannst du einen Job nicht.
+
+Unbekannte Felder liefern `400` mit Code `40001`, und nichts wird berechnet.
+
+<ParamField header="Idempotency-Key" type="string">
+  Ein beliebiger eindeutiger Text mit 1–200 Zeichen ohne Leerzeichen. Siehe [Sicher wiederholen](#sicher-wiederholen).
+</ParamField>
+
+<ParamField body="prompts" type="string[]">
+  1–100 Prompts mit je bis zu 2.000 Zeichen. Pflicht, wenn du kein `prompt` sendest. Derselbe Text zweimal in einem Request ist ein Job, unabhängig von Groß- und Kleinschreibung und Leerzeichen. Mit `samples` stellst du ihn mehrmals.
+</ParamField>
+
+<ParamField body="prompt" type="string">
+  Ein einzelner Prompt, statt `prompts`.
+</ParamField>
+
+<ParamField body="api" type="string" default="chatgpt">
+  `chatgpt`, `gemini`, `ai_overview` oder `ai_mode`.
+</ParamField>
+
+<ParamField body="lane" type="string" default="standard">
+  `live`, `priority` oder `standard`. Siehe [Lanes und Preise](/de/core/lanes-and-prices).
+</ParamField>
+
+<ParamField body="market" type="string" default="us">
+  Land, aus dem der Prompt gestellt wird, als Code mit zwei Buchstaben. `uk` geht auch für `gb`. Siehe [Märkte](#märkte).
+</ParamField>
+
+<ParamField body="language" type="string" default="en">
+  Sprachcode mit zwei Buchstaben. Er richtet sich nicht nach `market`: Für deutsche Prompts in Deutschland sende in beiden Feldern `de`.
+</ParamField>
+
+<ParamField body="samples" type="integer" default="1">
+  Wie oft jeder Prompt gestellt wird (1–3). Jedes Sample ist ein Job mit eigenem Preis.
+</ParamField>
+
+<ParamField body="tag" type="string">
+  Dein eigenes Label mit bis zu 255 Zeichen. Es steht im Job und im Webhook, und du kannst die Liste danach filtern.
+</ParamField>
+
+## Response
+
+`201` mit einem Eintrag in `jobs` pro Prompt und Sample, in deiner Reihenfolge. Das `cost_usd` neben `jobs` sind die Kosten des Requests, `balance_usd` ist dein Guthaben danach.
+
+Sendest du denselben Prompt zweimal, steht sein Job zweimal mit derselben `id` in der Liste, wird aber nur einmal berechnet. Nimm deshalb das `cost_usd` neben `jobs` als Summe und addiere nicht die Einträge.
+
+Speichere die `id`-Werte: Damit [rufst du die Antworten ab](/de/core/jobs/get).
+
+Ordne Antworten deinen Prompts über die `id` oder die Reihenfolge zu, nicht über den Text. Prompts, die sich nur in Großschreibung oder Leerzeichen unterscheiden, teilen sich einen gespeicherten Text. Ein späterer Job kann `prompt` deshalb in der zuerst gesendeten Schreibweise liefern.
+
+## Sicher wiederholen
+
+Bricht die Verbindung ab, weißt du nicht, ob die Jobs angelegt wurden. Sende denselben Request mit demselben `Idempotency-Key` noch einmal:
+
+- Innerhalb von 48 Stunden bekommst du die erste Response erneut, mit Status `200`, `replayed: true` und `cost_usd: 0`. Nichts wird doppelt berechnet
+- Derselbe Key mit einem anderen Request liefert `409` mit Code `40901`
+
+Ohne den Header erzeugt und berechnet jeder Request neue Jobs.
+
+## Märkte
+
+`us` USA, `ca` Kanada, `gb` Vereinigtes Königreich, `ie` Irland, `nz` Neuseeland, `au` Australien, `de` Deutschland, `at` Österreich, `ch` Schweiz, `fr` Frankreich, `es` Spanien, `it` Italien, `nl` Niederlande, `pl` Polen, `pt` Portugal, `se` Schweden, `no` Norwegen, `dk` Dänemark, `fi` Finnland, `in` Indien, `sg` Singapur, `jp` Japan, `kr` Südkorea, `br` Brasilien, `mx` Mexiko, `za` Südafrika, `ae` Vereinigte Arabische Emirate.
+
+<RequestExample>
+
+```bash cURL
+curl https://gateway.finseo.ai/v1/jobs \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "prompts": ["What is the best CRM for a small business?"],
+    "api": "chatgpt",
+    "lane": "live",
+    "market": "us",
+    "language": "en",
+    "tag": "crm-research"
+  }'
+```
+
+```python Python
+import os
+import uuid
+import requests
+
+r = requests.post(
+    "https://gateway.finseo.ai/v1/jobs",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}",
+        "Idempotency-Key": str(uuid.uuid4()),
+    },
+    json={
+        "prompts": ["What is the best CRM for a small business?"],
+        "api": "chatgpt",
+        "lane": "live",
+        "market": "us",
+        "language": "en",
+        "tag": "crm-research",
+    },
+)
+r.raise_for_status()
+print([job["id"] for job in r.json()["jobs"]])
+```
+
+```javascript Node.js
+const res = await fetch("https://gateway.finseo.ai/v1/jobs", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${process.env.FINSEO_API_KEY}`,
+    "Content-Type": "application/json",
+    "Idempotency-Key": crypto.randomUUID(),
+  },
+  body: JSON.stringify({
+    prompts: ["What is the best CRM for a small business?"],
+    api: "chatgpt",
+    lane: "live",
+    market: "us",
+    language: "en",
+    tag: "crm-research",
+  }),
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log((await res.json()).jobs.map((job) => job.id));
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201 Created
+{
+  "jobs": [
+    {
+      "id": "44025",
+      "api": "chatgpt",
+      "prompt": "What is the best CRM for a small business?",
+      "lane": "live",
+      "market": "us",
+      "language": "en",
+      "status": "queued",
+      "created_at": "2027-01-04T09:12:31.000Z",
+      "updated_at": "2027-01-04T09:12:31.000Z",
+      "cost_usd": 0.004,
+      "tag": "crm-research"
+    }
+  ],
+  "cost_usd": 0.004,
+  "balance_usd": 48.996
+}
+```
+
+```json 200 Replayed
+{
+  "jobs": [
+    {
+      "id": "44025",
+      "api": "chatgpt",
+      "prompt": "What is the best CRM for a small business?",
+      "lane": "live",
+      "market": "us",
+      "language": "en",
+      "status": "queued",
+      "created_at": "2027-01-04T09:12:31.000Z",
+      "updated_at": "2027-01-04T09:12:31.000Z",
+      "cost_usd": 0.004,
+      "tag": "crm-research"
+    }
+  ],
+  "cost_usd": 0,
+  "replayed": true,
+  "balance_usd": 48.996
+}
+```
+
+</ResponseExample>

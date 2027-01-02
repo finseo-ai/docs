@@ -1,0 +1,257 @@
+---
+title: "Rankings"
+api: GET https://gateway.finseo.ai/v1/index/rankings
+description: "Ranks brands, retailers, publishers, AI tools, websites or pages, for a country and optionally a category."
+---
+
+**Price:** $0.05 per call + $0.001 per row. A call that finds nothing is free.
+
+`rank` is the place among the same type, e.g. a retailer among retailers. With `type=all`, `overall_rank` is the place among all types. Both count the full ranking, also when you filter or sort. In the `type` filter, AI tools are `ai_engine`. The field `site_type` cannot be filtered together with `category`.
+
+<ParamField query="type" type="string" default="all">
+  `all` ranks brands, retailers, publishers and AI tools together. Or one of `brands`, `retailers`, `publishers`, `ai_tools`, `domains`, `pages`.
+</ParamField>
+
+<ParamField query="category" type="string">
+  Category `id` from `GET /v1/index/meta`, e.g. `Products: Sporting Goods`. Not available for `publishers` and `ai_tools`.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Text the name or website must contain.
+</ParamField>
+
+<ParamField query="filters" type="string">
+  Up to 8 rules separated by commas; all of them have to hold, e.g. `answers>=100`. See [filters](/core/index-api/overview#filters-and-sorting). The fields depend on `type`, see the table below.
+</ParamField>
+
+<ParamField query="sort" type="string">
+  Number field to sort by, see the table below. Default: `overall_rank` with `type=all`, otherwise `rank`.
+</ParamField>
+
+<ParamField query="order" type="string">
+  `asc` or `desc`. Default: `asc` when sorted by `rank` or `overall_rank`, otherwise `desc`.
+</ParamField>
+
+<ParamField query="min_answers" type="integer">
+  Only rows with at least this many answers. Default 0; 50 when you sort by `sentiment`, `recommended_pct`, `favoured_pct` or `criticised_pct`, because a share of a few answers says little.
+</ParamField>
+
+<ParamField query="site_type" type="string">
+  Kind of website: `social`, `marketplace`, `review`, `news`, `blog`, `reference`, `government`, `association`, `brand`, `other`. Only with `type=domains` and without `category`.
+</ParamField>
+
+<ParamField query="lists" type="integer" default="5">
+  Entries per short list inside each row (0–10). `0` leaves the lists out. Not filled with `category` or `type=pages`.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Rows per call (1–100).
+</ParamField>
+
+<ParamField query="offset" type="integer" default="0">
+  First row (0–9,900). Pass `next_offset` of the last response until it is `null`.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Country code, e.g. `us`, or `all` for every country together. `uk` also works for `gb`. The countries with data are listed by [`GET /v1/index/meta`](/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Measurement to read, as `YYYY-MM`. Without it you get the newest edition of the market.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  AI engine of the measurement. The available ones are in `GET /v1/index/meta`.
+</ParamField>
+
+## Filter and sort fields
+
+| `type` | Number fields (filter and sort) | Text fields (filter) |
+|---|---|---|
+| `all` | `overall_rank`, `rank`, `index_score`, `visibility_pct`, `mentioned_pct`, `cited_pct`, `share_of_voice_pct`, `recommended_pct`, `favoured_pct`, `criticised_pct`, `sentiment`, `answers` | `brand`, `domain`, `type` |
+| `brands`, `retailers`, `publishers`, `ai_tools` | `rank`, `index_score`, `visibility_pct`, `mentioned_pct`, `cited_pct`, `share_of_voice_pct`, `recommended_pct`, `favoured_pct`, `criticised_pct`, `sentiment`, `answers` | `brand`, `domain`, `type` |
+| `domains` | `rank`, `cited`, `answers`, `answers_pct`, `found_in_search`, `links`, `pages` | `domain`, `site_type` |
+| `pages` | `rank`, `answers` | `url`, `title`, `domain` |
+
+## Response
+
+Every response also has the [common fields](/core/index-api/overview#response), such as `edition`, `cost_usd` and `summary`. The data is in `results`.
+
+| Field | Meaning |
+|---|---|
+| `position` | Place in this result list |
+| `rank` | Place among the same type in the full ranking |
+| `overall_rank` | With `type=all`: place among all types |
+| `countries`, `categories`, `competitors`, `sources`, `products`, `topics`, `comparisons`, `best_for` | Short lists of a brand, `lists` entries each |
+| `countries`, `categories`, `brands`, `top_pages` | Short lists of a website (`type=domains`) |
+
+**The brands, websites and figures in the example response are invented.** Lists show only their first entry.
+
+<RequestExample>
+
+```bash cURL
+curl -G "https://gateway.finseo.ai/v1/index/rankings" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "type=all" \
+  --data-urlencode "market=us" \
+  --data-urlencode "limit=3"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/rankings",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "type": "all",
+        "market": "us",
+        "limit": 3,
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/rankings?" + new URLSearchParams({
+  type: "all",
+  market: "us",
+  limit: "3",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Invented figures
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.053,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "rankings",
+    "market": "us",
+    "type": "all",
+    "limit": 3,
+    "offset": 0,
+    "sort": "overall_rank"
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "type": "all",
+  "category": null,
+  "sort": "overall_rank",
+  "order": "asc",
+  "total": 5000,
+  "limit": 3,
+  "offset": 0,
+  "next_offset": 3,
+  "rows": 3,
+  "results": [
+    {
+      "position": 1,
+      "overall_rank": 1,
+      "rank": 1,
+      "brand": "Example Shoes",
+      "domain": "example-shoes.example",
+      "type": "brand",
+      "index_score": 50.0,
+      "index_score_error": 2.0,
+      "visibility_pct": 5.0,
+      "mentioned_pct": 4.0,
+      "cited_pct": 2.0,
+      "share_of_voice_pct": 1.0,
+      "recommended_pct": 50.0,
+      "favoured_pct": 80.0,
+      "criticised_pct": 5.0,
+      "sentiment": 70.0,
+      "answers": 5000,
+      "answers_mentioned": 4000,
+      "countries": [
+        {
+          "rank": 1,
+          "market": "us",
+          "index_score": 50.0,
+          "visibility_pct": 5.0,
+          "sentiment": 70.0
+        }
+      ],
+      "categories": [
+        {
+          "rank": 2,
+          "category": "Products: Sporting Goods",
+          "visibility_pct": 20.0,
+          "answers": 2000
+        }
+      ],
+      "competitors": [
+        {
+          "brand": "Sample Sports",
+          "shared_answers": 1000
+        }
+      ],
+      "sources": [
+        {
+          "domain": "example-shoes.example",
+          "site_type": "brand",
+          "own": true,
+          "answers": 2100,
+          "cited": 2000
+        }
+      ],
+      "products": [
+        {
+          "product": "Example Runner 1",
+          "category": "running_shoe",
+          "answers": 100
+        }
+      ],
+      "topics": [
+        {
+          "aspect": "quality",
+          "positive": 900,
+          "neutral": 50,
+          "negative": 50
+        }
+      ],
+      "comparisons": [
+        {
+          "brand": "Sample Sports",
+          "won": 60,
+          "lost": 40
+        }
+      ],
+      "best_for": [
+        {
+          "label": "best_overall",
+          "answers": 300
+        }
+      ]
+    }
+  ]
+}
+```
+
+</ResponseExample>

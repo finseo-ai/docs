@@ -296,6 +296,49 @@
             ]
           },
           {
+            "tab": "Core",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "core/quickstart",
+                  "core/authentication",
+                  "core/lanes-and-prices",
+                  "core/limits",
+                  "core/webhooks",
+                  "core/errors"
+                ]
+              },
+              {
+                "group": "Jobs",
+                "pages": [
+                  "core/jobs/create",
+                  "core/jobs/get",
+                  "core/jobs/list"
+                ]
+              },
+              {
+                "group": "Index API",
+                "pages": [
+                  "core/index-api/overview",
+                  "core/index-api/meta",
+                  "core/index-api/brand",
+                  "core/index-api/sentiment",
+                  "core/index-api/competitors",
+                  "core/index-api/products",
+                  "core/index-api/compare",
+                  "core/index-api/rankings",
+                  "core/index-api/categories",
+                  "core/index-api/sources",
+                  "core/index-api/pages",
+                  "core/index-api/domain",
+                  "core/index-api/prompts",
+                  "core/index-api/queries"
+                ]
+              }
+            ]
+          },
+          {
             "tab": "MCP",
             "groups": [
               {
@@ -547,6 +590,49 @@
                   "de/api-reference/attribution/submit",
                   "de/api-reference/attribution/summary",
                   "de/api-reference/attribution/bulk"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Core",
+            "groups": [
+              {
+                "group": "Erste Schritte",
+                "pages": [
+                  "de/core/quickstart",
+                  "de/core/authentication",
+                  "de/core/lanes-and-prices",
+                  "de/core/limits",
+                  "de/core/webhooks",
+                  "de/core/errors"
+                ]
+              },
+              {
+                "group": "Jobs",
+                "pages": [
+                  "de/core/jobs/create",
+                  "de/core/jobs/get",
+                  "de/core/jobs/list"
+                ]
+              },
+              {
+                "group": "Index API",
+                "pages": [
+                  "de/core/index-api/overview",
+                  "de/core/index-api/meta",
+                  "de/core/index-api/brand",
+                  "de/core/index-api/sentiment",
+                  "de/core/index-api/competitors",
+                  "de/core/index-api/products",
+                  "de/core/index-api/compare",
+                  "de/core/index-api/rankings",
+                  "de/core/index-api/categories",
+                  "de/core/index-api/sources",
+                  "de/core/index-api/pages",
+                  "de/core/index-api/domain",
+                  "de/core/index-api/prompts",
+                  "de/core/index-api/queries"
                 ]
               }
             ]

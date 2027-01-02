@@ -1,0 +1,206 @@
+---
+title: "Marken-Überblick"
+api: GET https://gateway.finseo.ai/v1/index/brand
+description: "Liefert die Kennzahlen einer Marke, ihren Rang pro Land und Kategorie, Sentiment nach Thema, Wettbewerber, Quellen, Produkte, direkte Vergleiche und wofür KI-Antworten sie empfehlen."
+---
+
+**Preis:** $0.05 pro Aufruf. Ein Aufruf ohne Treffer ist kostenlos.
+
+Passen mehrere Marken zum Namen, enthält die Response die wahrscheinlichste und nennt die anderen in `also_matches`. Passt keine, kommt `404` mit Code `40401` und ähnlichen Namen, kostenlos.
+
+Für eine einzelne Kategorie nutze [Rankings](/de/core/index-api/rankings) mit `category` und `filters=brand=...`. Dieser Endpoint nimmt kein `category`.
+
+<ParamField query="brand" type="string" required>
+  Markenname oder Website, z. B. `Your Brand` oder `your-website.com`.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Ländercode, z. B. `us`, oder `all` für alle Länder zusammen. `uk` geht auch für `gb`. Welche Länder Daten haben, steht in [`GET /v1/index/meta`](/de/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Welche Messung du liest, als `YYYY-MM`. Ohne Angabe kommt die neueste Edition des Markts.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  KI-Engine der Messung. Welche es gibt, steht in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Jede Response hat außerdem die [gemeinsamen Felder](/de/core/index-api/overview#response), zum Beispiel `edition`, `cost_usd` und `summary`. Die Daten stehen in `result`.
+
+| Feld | Bedeutung |
+|---|---|
+| `rank`, `index_score`, … | Die [Kennzahlen](/de/core/index-api/overview#kennzahlen) der Marke über alle Kategorien |
+| `countries` | Rang, Index Score, Visibility und Sentiment in jedem Land der Edition |
+| `categories` | Dieselben Kennzahlen pro Kategorie, dazu `answers` |
+| `topics` | Positive, neutrale und negative Aussagen pro Thema |
+| `competitors` | Bis zu 20 Marken aus denselben Antworten |
+| `sources` | Bis zu 10 Websites hinter den Antworten |
+| `products`, `comparisons`, `best_for` | Je bis zu 10 Einträge |
+| `totals` | Wie viele Einträge jede vollständige Liste hat |
+
+**Die Marken, Websites und Zahlen in der Beispiel-Response sind erfunden.** Listen zeigen nur ihren ersten Eintrag.
+
+<RequestExample>
+
+```bash cURL
+# YOUR_BRAND: durch Markenname oder Website ersetzen
+curl -G "https://gateway.finseo.ai/v1/index/brand" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "brand=YOUR_BRAND" \
+  --data-urlencode "market=us"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/brand",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "brand": "YOUR_BRAND",  # durch Markenname oder Website ersetzen
+        "market": "us",
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/brand?" + new URLSearchParams({
+  brand: "YOUR_BRAND",  // durch Markenname oder Website ersetzen
+  market: "us",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Erfundene Zahlen
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.05,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "brand",
+    "market": "us",
+    "brand": "example shoes"
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "rows": 1,
+  "result": {
+    "rank": 10,
+    "brand": "Example Shoes",
+    "domain": "example-shoes.example",
+    "type": "brand",
+    "index_score": 50.0,
+    "index_score_error": 2.0,
+    "visibility_pct": 5.0,
+    "mentioned_pct": 4.0,
+    "cited_pct": 2.0,
+    "share_of_voice_pct": 1.0,
+    "recommended_pct": 50.0,
+    "favoured_pct": 80.0,
+    "criticised_pct": 5.0,
+    "sentiment": 70.0,
+    "answers": 5000,
+    "answers_mentioned": 4000,
+    "countries": [
+      {
+        "rank": 10,
+        "market": "us",
+        "index_score": 50.0,
+        "visibility_pct": 5.0,
+        "sentiment": 70.0
+      }
+    ],
+    "categories": [
+      {
+        "rank": 2,
+        "category": "Products: Sporting Goods",
+        "index_score": 90.0,
+        "visibility_pct": 20.0,
+        "sentiment": 72.0,
+        "answers": 2000
+      }
+    ],
+    "competitors": [
+      {
+        "brand": "Sample Sports",
+        "shared_answers": 1000
+      }
+    ],
+    "sources": [
+      {
+        "domain": "example-shoes.example",
+        "site_type": "brand",
+        "own": true,
+        "answers": 2100,
+        "cited": 2000
+      }
+    ],
+    "products": [
+      {
+        "product": "Example Runner 1",
+        "category": "running_shoe",
+        "answers": 100
+      }
+    ],
+    "topics": [
+      {
+        "aspect": "quality",
+        "positive": 900,
+        "neutral": 50,
+        "negative": 50
+      }
+    ],
+    "comparisons": [
+      {
+        "brand": "Sample Sports",
+        "won": 60,
+        "lost": 40
+      }
+    ],
+    "best_for": [
+      {
+        "label": "best_overall",
+        "answers": 300
+      }
+    ],
+    "totals": {
+      "best_for": 100,
+      "comparisons": 50,
+      "competitors": 500,
+      "products": 200,
+      "sources": 1000,
+      "topics": 10
+    }
+  }
+}
+```
+
+</ResponseExample>

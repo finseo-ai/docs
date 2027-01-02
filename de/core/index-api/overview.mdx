@@ -1,0 +1,151 @@
+---
+title: "Finseo Index API"
+sidebarTitle: "Übersicht"
+icon: "chart-line"
+description: Fertige Kennzahlen dazu, welche Marken und Websites KI-Antworten nennen, empfehlen und zitieren.
+---
+
+# Index API
+
+Die Index API schalten wir pro Account frei. Schreib an [support@finseo.ai](mailto:support@finseo.ai), wenn du sie nutzen möchtest. Bis dahin liefert jeder Aufruf `403` mit Code `40304`.
+
+<Card title="Core-Key holen" icon="key" href="https://core.finseo.ai/api-keys" horizontal>
+  Core und die Index API nutzen Keys von core.finseo.ai. Keys der Finseo-App (`sk_live_...`) funktionieren hier nicht.
+</Card>
+
+Der Finseo Index misst, welche Marken und Websites KI-Antworten nennen, empfehlen und zitieren. Du liest fertige Kennzahlen und sendest keine Prompts. Die aktuellen Editionen messen ChatGPT.
+
+Jede Messung ist eine **Edition**, zum Beispiel `2026-12`. [`GET /v1/index/meta`](/de/core/index-api/meta) listet die Editionen mit ihren Ländern und Kategorien. Der Aufruf ist kostenlos.
+
+## Preise
+
+| Endpoint | Pfad | Pro Aufruf | Dazu pro Zeile |
+|---|---|---|---|
+| [Marken-Überblick](/de/core/index-api/brand) | `/v1/index/brand` | $0.05 | – |
+| [Website-Überblick](/de/core/index-api/domain) | `/v1/index/domain` | $0.05 | – |
+| [Sentiment](/de/core/index-api/sentiment) | `/v1/index/sentiment` | $0.05 | – |
+| [Rankings](/de/core/index-api/rankings) | `/v1/index/rankings` | $0.05 | $0.001 |
+| [Top-Websites](/de/core/index-api/sources) | `/v1/index/sources` | $0.05 | $0.001 |
+| [Top-Seiten](/de/core/index-api/pages) | `/v1/index/pages` | $0.05 | $0.001 |
+| [Wettbewerber](/de/core/index-api/competitors) | `/v1/index/competitors` | $0.05 | $0.001 |
+| [Produkte](/de/core/index-api/products) | `/v1/index/products` | $0.05 | $0.001 |
+| [Kategorien](/de/core/index-api/categories) | `/v1/index/categories` | $0.05 | $0.001 |
+| [Suchanfragen](/de/core/index-api/queries) | `/v1/index/queries` | $0.05 | $0.001 |
+| [Prompts](/de/core/index-api/prompts) | `/v1/index/prompts` | $0.05 | $0.002 |
+| [Marken vergleichen](/de/core/index-api/compare) | `/v1/index/compare` | $0.10 | – |
+| [Editionen, Kategorien und Regeln](/de/core/index-api/meta) | `/v1/index/meta` | kostenlos | – |
+
+Aufrufe ohne Treffer sind kostenlos. Die aktuellen Preise stehen auch in `GET /v1/index/meta`.
+
+## Zugang und Limits
+
+| Regel | Wert | Fehlercode |
+|---|---|---|
+| Account | Von uns freigeschaltet | `40304` |
+| Key | Die API **Index** ist erlaubt | `40300` |
+| Aufladungen | Insgesamt mindestens $100. Das Guthaben gilt für jede API in Core | `40203` |
+| Zeilen pro Aufruf | 100 | `40001` |
+| Zeilen pro Monat (UTC) | 50.000 pro Account | `42900` |
+| Gleichzeitige Aufrufe | 10 pro Account | `42903` |
+
+Marke, Website und Sentiment zählen als eine Zeile, der Vergleich als eine Zeile pro gefundener Marke. Sind im Monat weniger Zeilen übrig, als du anfragst, bekommst du die übrigen. `meta` ist kostenlos und braucht keine Aufladung. Die [Request-Limits von Core](/de/core/limits) gelten zusätzlich.
+
+## Markt, Edition und Kategorie wählen
+
+- `market`: ein Ländercode oder `all` (Standard)
+- `edition`: `YYYY-MM`. Ohne Angabe kommt die neueste Edition dieses Markts
+- `category`: eine `id` aus `GET /v1/index/meta`, wo der Endpoint sie unterstützt
+- `engine`: standardmäßig `chatgpt`
+
+## Filter und Sortierung
+
+Die Listen nehmen `filters`: bis zu 8 Regeln, durch Kommas getrennt. Alle müssen zutreffen.
+
+| Feldtyp | Operatoren |
+|---|---|
+| Zahl | `=` `!=` `>` `>=` `<` `<=` |
+| Text | `=` `!=` `~` (enthält). Groß- und Kleinschreibung spielt keine Rolle |
+
+`sort` nimmt ein Zahlenfeld, `order` ist `asc` oder `desc`. Die Felder stehen auf der Seite des Endpoints. Für eine Marke in einer Kategorie nutze Rankings mit `category` und `filters=brand=...`. Kodiere die Werte in der URL:
+
+```bash
+curl -G "https://gateway.finseo.ai/v1/index/rankings" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "market=us" \
+  --data-urlencode "type=brands" \
+  --data-urlencode "filters=sentiment>=60,answers>=100" \
+  --data-urlencode "sort=visibility_pct"
+```
+
+Manche langen Listen werden nur in ihren ersten Einträgen durchsucht. Die Response enthält dann `searched`: die Zahl der durchsuchten Einträge.
+
+## Felder, die sich ausschließen
+
+Unbekannte Felder und Kombinationen, die nicht gehen, liefern `400` mit Code `40001` und einem Hinweis. Sie kosten nichts.
+
+| Endpoint | Regel |
+|---|---|
+| [Top-Websites](/de/core/index-api/sources) | `brand` nicht mit `category`, `q`, `min_answers` oder `lists`. `own` nur mit `brand`. `site_type` nicht mit `category` |
+| [Top-Seiten](/de/core/index-api/pages) | `domain` nicht mit `category`, `q` oder `min_answers` |
+| [Rankings](/de/core/index-api/rankings) | `site_type` nur mit `type=domains` und nicht mit `category`. `category` nicht mit `type=publishers` oder `type=ai_tools` |
+| [Marken-Überblick](/de/core/index-api/brand), [Sentiment](/de/core/index-api/sentiment), [Marken vergleichen](/de/core/index-api/compare) | Kein `category` |
+| [Editionen, Kategorien und Regeln](/de/core/index-api/meta) | Gar keine Felder |
+
+## Blättern
+
+Nutze `limit` (1–100, Standard 20) und `offset` (bis 9.900). Gib `next_offset` als `offset` mit, bis es `null` ist.
+
+Die meisten Listen liefern `total`, die Zahl der vorhandenen Zeilen. Wo `available` vorkommt, nennt es, wie viele davon die API herausgibt. Rankings haben kein `available`, ebenso Top-Websites ohne `brand` und Top-Seiten ohne `domain`. Prompts haben keines der beiden Felder.
+
+## Response
+
+| Feld | Bedeutung |
+|---|---|
+| `edition`, `market`, `engine` | Was gemessen wurde |
+| `measured_from`, `measured_to` | Erster und letzter Tag der Messung |
+| `answers_in_scope` | Ausgewertete Antworten dieses Markts |
+| `cost_usd`, `balance_usd` | Kosten des Aufrufs und dein Guthaben danach |
+| `licence` | Nutzungsbedingungen in Kurzform |
+| `request` | Der Aufruf, wie wir ihn verstanden haben, z. B. die zu einer Website gefundene Marke |
+| `summary` | Der ganze Umfang: `answers`, `countries` und, mit Kategorie, `brands_named` |
+| `rows` | Gelieferte Zeilen. Sie zählen für Preis und Monatslimit |
+| `result` | Ein Objekt: Marke, Website und Sentiment |
+| `results` | Eine Liste von Zeilen: alle anderen Endpoints |
+
+## Kennzahlen
+
+| Feld | Bedeutung |
+|---|---|
+| `rank` | Platz nach Index Score unter demselben Typ, z. B. ein Händler unter Händlern. 1 ist der beste |
+| `overall_rank` | Platz unter allen Typen. Nur in Rankings mit `type=all` |
+| `index_score` | Index Score: Gesamtstärke in KI-Antworten aus Nennungen, Zitaten, Empfehlungen und Sentiment. Er hat keine Obergrenze. Vergleiche ihn innerhalb eines Landes und einer Kategorie |
+| `index_score_error` | So viel Abweichung nach oben oder unten ist Zufall. Liegen zwei Marken näher beieinander, sind sie gleichauf |
+| `visibility_pct` | Anteil aller Antworten im Umfang, die die Marke nennen oder ihre Website zitieren. Über alle Kategorien ist das auch bei großen Marken wenig, also sieh dir eine Kategorie an |
+| `mentioned_pct` | Anteil der Antworten, die die Marke im Text nennen |
+| `cited_pct` | Anteil der Antworten, die die eigene Website der Marke zitieren |
+| `share_of_voice_pct` | Anteil an allen Nennungen ihres Typs (Marken, Händler, …) |
+| `recommended_pct` | Von den Antworten, die die Marke nennen: Anteil, der sie empfiehlt |
+| `favoured_pct` | Von den Antworten, die die Marke nennen: Anteil, der gut über sie spricht |
+| `criticised_pct` | Von den Antworten, die die Marke nennen: Anteil, der sie kritisiert |
+| `sentiment` | Wie Antworten über die Marke sprechen, 0 bis 100; 50 ist neutral |
+| `answers` | Antworten, die die Marke nennen oder ihre Website zitieren. Bei einer Website: Antworten, die sie verlinken |
+| `answers_mentioned` | Antworten, die die Marke nennen |
+
+Eine Kennzahl ist `null`, wenn es keinen Wert gibt. `GET /v1/index/meta` liefert diese Erklärungen auf Englisch mit.
+
+## Felder als JSON senden
+
+Jeder Endpoint nimmt auch `POST` mit denselben Feldern als JSON-Body. Preis und Response sind gleich. `filters` kann dann eine Liste sein:
+
+```bash
+curl "https://gateway.finseo.ai/v1/index/rankings" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"market": "us", "type": "brands", "filters": [["sentiment", ">=", 60]], "limit": 20}'
+```
+
+## Lizenz
+
+- Du darfst die Daten in deinem eigenen Produkt oder deinen Reports nutzen
+- Wenn du Daten veröffentlichst, nenne die Quelle sichtbar: **Source: Finseo Index (finseo.ai)**
+- Du darfst den Datensatz nicht weiterverkaufen, neu veröffentlichen oder nachbauen

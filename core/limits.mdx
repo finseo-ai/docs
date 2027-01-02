@@ -1,0 +1,46 @@
+---
+title: "Core limits"
+sidebarTitle: "Limits"
+icon: "shield"
+description: Request limits and spend limits of Finseo Core.
+---
+
+# Limits
+
+## Request limits
+
+They apply per account, across all its keys.
+
+| Limit | Value | Error code |
+|---|---|---|
+| Requests per minute | 2,000 | `42901` |
+| Unfinished jobs at a time | 10,000 | `42902` |
+| Prompts per request | 100 | `40001` |
+| Characters per prompt | 2,000 | `40001` |
+| Samples per prompt | 3 | `40001` |
+| Jobs per list page | 100 | none, higher values count as 100 |
+| Request body | 16 MB | `40001` with HTTP `413` |
+
+With `42901`, `42903` and `42904`, the `Retry-After` header says how many seconds to wait. More than 30 unknown keys from one address within a minute lead to `42904`.
+
+The Index API also has [its own limits](/core/index-api/overview#access-and-limits).
+
+## Spend limits
+
+You set these in the console:
+
+| Limit | Effect | Error code |
+|---|---|---|
+| Daily spend limit | Refuses requests that would exceed it. Counts net spend per UTC day | `40201` |
+| Monthly limit per key | Refuses requests with this key until the next UTC month | `40202` |
+| Duplicate limit | Caps `samples` per request | `40900` |
+
+## Stay below the limits
+
+- Put up to 100 prompts into one request
+- Use a [webhook](/core/webhooks) instead of polling every job
+- Or poll the list: `GET /v1/jobs?status=done&tag=...` returns up to 100 jobs in one request
+
+## Data retention
+
+Your jobs, answers, sources and request logs are kept. Nothing is deleted automatically yet. To delete data or your account, write to [support@finseo.ai](mailto:support@finseo.ai).

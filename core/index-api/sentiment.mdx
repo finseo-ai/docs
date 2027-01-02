@@ -1,0 +1,152 @@
+---
+title: "Sentiment"
+api: GET https://gateway.finseo.ai/v1/index/sentiment
+description: "Returns how AI answers speak about a brand: praise and criticism per topic with phrases, direct comparisons with other brands, and what it is recommended for."
+---
+
+**Price:** $0.05 per call. A call that finds nothing is free.
+
+<ParamField query="brand" type="string" required>
+  Brand name or website, e.g. `Your Brand` or `your-website.com`.
+</ParamField>
+
+<ParamField query="market" type="string" default="all">
+  Country code, e.g. `us`, or `all` for every country together. `uk` also works for `gb`. The countries with data are listed by [`GET /v1/index/meta`](/core/index-api/meta).
+</ParamField>
+
+<ParamField query="edition" type="string">
+  Measurement to read, as `YYYY-MM`. Without it you get the newest edition of the market.
+</ParamField>
+
+<ParamField query="engine" type="string" default="chatgpt">
+  AI engine of the measurement. The available ones are in `GET /v1/index/meta`.
+</ParamField>
+
+## Response
+
+Every response also has the [common fields](/core/index-api/overview#response), such as `edition`, `cost_usd` and `summary`. The data is in `result`.
+
+| Field | Meaning |
+|---|---|
+| `sentiment` | 0 to 100; 50 is neutral |
+| `recommended_pct`, `favoured_pct`, `criticised_pct` | Share of the answers naming the brand that recommend it, speak well of it or criticise it |
+| `topics` | Positive, neutral and negative statements per topic, with `phrases` |
+| `comparisons` | Per other brand: how often this brand came out ahead (`won`) or behind (`lost`), with `statements` |
+| `best_for` | What answers recommend the brand or one of its products for |
+
+**The brands, websites and figures in the example response are invented.** Lists show only their first entry.
+
+<RequestExample>
+
+```bash cURL
+# YOUR_BRAND: replace with a brand name or website
+curl -G "https://gateway.finseo.ai/v1/index/sentiment" \
+  -H "Authorization: Bearer $FINSEO_API_KEY" \
+  --data-urlencode "brand=YOUR_BRAND" \
+  --data-urlencode "market=us"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/index/sentiment",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+    params={
+        "brand": "YOUR_BRAND",  # replace with a brand name or website
+        "market": "us",
+    },
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const url = "https://gateway.finseo.ai/v1/index/sentiment?" + new URLSearchParams({
+  brand: "YOUR_BRAND",  // replace with a brand name or website
+  market: "us",
+});
+const res = await fetch(url, {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Invented figures
+{
+  "edition": "2026-12",
+  "market": "us",
+  "engine": "chatgpt",
+  "measured_from": "2026-12-07",
+  "measured_to": "2026-12-23",
+  "answers_in_scope": 100000,
+  "cost_usd": 0.05,
+  "balance_usd": 120.0,
+  "licence": "Use inside your own product or reports is allowed. …",
+  "request": {
+    "endpoint": "sentiment",
+    "market": "us",
+    "brand": "example shoes"
+  },
+  "summary": {
+    "category": null,
+    "answers": 100000,
+    "countries": [
+      {
+        "market": "us",
+        "answers": 100000
+      }
+    ]
+  },
+  "rows": 1,
+  "result": {
+    "brand": "Example Shoes",
+    "domain": "example-shoes.example",
+    "recommended_pct": 50.0,
+    "favoured_pct": 80.0,
+    "criticised_pct": 5.0,
+    "sentiment": 70.0,
+    "answers_mentioned": 4000,
+    "topics": [
+      {
+        "aspect": "quality",
+        "positive": 900,
+        "neutral": 50,
+        "negative": 50,
+        "phrases": [
+          {
+            "phrase": "Example phrase about quality",
+            "sentiment": "positive",
+            "count": 10
+          }
+        ]
+      }
+    ],
+    "comparisons": [
+      {
+        "brand": "Sample Sports",
+        "won": 60,
+        "lost": 40,
+        "statements": [
+          "Example statement comparing both brands"
+        ]
+      }
+    ],
+    "best_for": [
+      {
+        "product": "Example Runner 1",
+        "label": "best_overall",
+        "answers": 300
+      }
+    ]
+  }
+}
+```
+
+</ResponseExample>

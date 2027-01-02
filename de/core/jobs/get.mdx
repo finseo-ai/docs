@@ -1,0 +1,165 @@
+---
+title: "Job abrufen"
+api: GET https://gateway.finseo.ai/v1/jobs/{id}
+description: "Liefert den Status eines Jobs und, sobald er fertig ist, die Antwort mit ihren Quellen."
+---
+
+Frag erneut ab, bis `status` `done` oder `failed` ist. Gute Abstände sind 10 Sekunden bei `live`, 30 bei `priority` und 60 bei `standard`. Mit einem [Webhook](/de/core/webhooks) sparst du dir das Abfragen.
+
+<ParamField path="id" type="string" required>
+  Job-ID aus `POST /v1/jobs`. Jobs anderer Accounts liefern `404`.
+</ParamField>
+
+## Jeder Job
+
+| Feld | Bedeutung |
+|---|---|
+| `id` | Die Job-ID |
+| `api` | Die KI-Engine: `chatgpt`, `gemini`, `ai_overview` oder `ai_mode` |
+| `prompt` | Der Prompt, eventuell in einer [früheren Schreibweise](/de/core/jobs/create#response) |
+| `lane` | `live`, `priority` oder `standard` |
+| `market` | Land, aus dem der Prompt gestellt wird |
+| `language` | Sprachcode |
+| `created_at` | Wann der Job angelegt wurde |
+| `updated_at` | Wann er sich zuletzt geändert hat |
+| `status` | `queued`, `running`, `done` oder `failed` |
+| `cost_usd` | Kosten nach Erstattungen |
+| `tag` | Dein Label, falls du eines gesetzt hast |
+
+## Fertige Jobs
+
+| Feld | Bedeutung |
+|---|---|
+| `answer` | Die Antwort als reiner Text |
+| `answer_markdown` | Die Antwort als Markdown, kann leer sein |
+| `model` | Modell-Label, das mit der Antwort kam, kann leer sein |
+| `collected_at` | Wann die Antwort erfasst wurde (UTC, `YYYY-MM-DD HH:MM:SS`) |
+| `searched_pages` | Anzahl der Seiten, die die KI bei der Suche gefunden hat |
+| `fan_out_queries` | Wonach die KI gesucht hat |
+| `citations` | Links der Antwort, siehe unten |
+| `ai_overview_shown` | Nur bei `ai_overview`: `false`, wenn Google kein AI Overview gezeigt hat. Ein Drittel des Preises kommt zurück |
+
+Jeder Eintrag in `citations` hat `url`, `title`, `domain`, `type`, `position`, `publisher`, `snippet`, `page_title` und `meta_description`. Unbekannte Texte sind leer. Häufige Werte von `type`:
+
+| Typ | Bedeutung |
+|---|---|
+| `citation` | Als Quelle zitiert |
+| `search_result` | Bei der Suche gefunden, nicht unbedingt zitiert |
+| `inline_link` | Link im Text |
+| `product_link` | Link zu einem Produkt |
+| `entity_link` | Link zur Website von etwas, das die Antwort nennt |
+| `map` | Link zu einer Karte |
+| `ad` | Bezahlter Link |
+
+## Fehlgeschlagene Jobs
+
+Ein fehlgeschlagener Job hat `error`, eine Meldung, und `error_code`. Der Preis wird voll erstattet.
+
+| error_code | Bedeutung |
+|---|---|
+| `not_collected` | Die Antwort konnte nicht erfasst werden. Sende den Prompt erneut |
+| `no_ai_overview` | Google hat zu diesem Prompt kein AI Overview oder keine AI-Mode-Antwort gezeigt |
+
+<RequestExample>
+
+```bash cURL
+curl "https://gateway.finseo.ai/v1/jobs/44025" \
+  -H "Authorization: Bearer $FINSEO_API_KEY"
+```
+
+```python Python
+import os
+import requests
+
+r = requests.get(
+    "https://gateway.finseo.ai/v1/jobs/44025",
+    headers={"Authorization": f"Bearer {os.environ['FINSEO_API_KEY']}"},
+)
+r.raise_for_status()
+print(r.json())
+```
+
+```javascript Node.js
+const res = await fetch("https://gateway.finseo.ai/v1/jobs/44025", {
+  headers: { Authorization: `Bearer ${process.env.FINSEO_API_KEY}` },
+});
+if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+console.log(await res.json());
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Done
+{
+  "id": "44025",
+  "api": "chatgpt",
+  "prompt": "What is the best CRM for a small business?",
+  "lane": "live",
+  "market": "us",
+  "language": "en",
+  "status": "done",
+  "created_at": "2027-01-04T09:12:31.000Z",
+  "updated_at": "2027-01-04T09:14:02.000Z",
+  "cost_usd": 0.004,
+  "tag": "crm-research",
+  "answer": "For most small businesses, a good starting point is …",
+  "answer_markdown": "For most small businesses, a good starting point is …",
+  "model": "",
+  "collected_at": "2027-01-04 09:13:58",
+  "searched_pages": 12,
+  "fan_out_queries": [
+    "best CRM small business 2027"
+  ],
+  "citations": [
+    {
+      "url": "https://www.example.com/best-crm",
+      "title": "Best CRM for small businesses",
+      "domain": "example.com",
+      "type": "citation",
+      "position": 1,
+      "publisher": "Example",
+      "snippet": "",
+      "page_title": "",
+      "meta_description": ""
+    }
+  ]
+}
+```
+
+```json Running
+{
+  "id": "44025",
+  "api": "chatgpt",
+  "prompt": "What is the best CRM for a small business?",
+  "lane": "live",
+  "market": "us",
+  "language": "en",
+  "status": "running",
+  "created_at": "2027-01-04T09:12:31.000Z",
+  "updated_at": "2027-01-04T09:12:31.000Z",
+  "cost_usd": 0.004,
+  "tag": "crm-research"
+}
+```
+
+```json Failed
+{
+  "id": "44025",
+  "api": "chatgpt",
+  "prompt": "What is the best CRM for a small business?",
+  "lane": "live",
+  "market": "us",
+  "language": "en",
+  "status": "failed",
+  "created_at": "2027-01-04T09:12:31.000Z",
+  "updated_at": "2027-01-04T09:32:40.000Z",
+  "cost_usd": 0,
+  "tag": "crm-research",
+  "error": "The answer could not be collected. The charge was refunded; submit the prompt again.",
+  "error_code": "not_collected"
+}
+```
+
+</ResponseExample>
